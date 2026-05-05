@@ -1,0 +1,38 @@
+# Dependencies and generated package manager output
+node_modules/
+.npm/
+
+# Angular and build output
+dist/
+tmp/
+out-tsc/
+bazel-out/
+.angular/cache/
+
+# Test and coverage output
+coverage/
+.karma/
+test-results/
+playwright-report/
+
+# Generated mock API data
+db.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE, OS, and local workspace noise
+.vscode/
+.idea/
+.history/
+.DS_Store
+Thumbs.db
