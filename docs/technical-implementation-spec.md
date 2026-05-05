@@ -39,9 +39,9 @@ Do not use old `v18.angular.dev` material to justify implementation decisions. D
 ```mermaid
 flowchart TD
   README["README requirements"] --> OpenSpec["OpenSpec capability specs"]
-  Courses["FrontendMasters course notes"] --> OpenSpec
+  ResearchNotes["Supporting research notes"] --> OpenSpec
   AngularDocs["Angular 20 official docs"] --> OpenSpec
-  TypeScriptCourses["TypeScript and Zod course notes"] --> OpenSpec
+  TypeScriptResearch["TypeScript and validation research"] --> OpenSpec
   OpenSpec --> RepoSpec["docs/technical-implementation-spec.md"]
   RepoSpec --> Linear["Linear tasks NEX-37 to NEX-48"]
   Linear --> Code["Implementation"]
@@ -49,6 +49,18 @@ flowchart TD
 ```
 
 Linear is the execution tracker. OpenSpec and this document are the technical decision source. If a decision is missing during implementation, stop and ask before changing scope, dependencies, domain models, or task order.
+
+## Interview Delivery Notes
+
+Treat this as a scoped frontend interview deliverable: solve the requested behavior, keep the implementation readable, verify edge cases, and leave time for build/test/manual checks. Do not trade a working, reviewable solution for speculative architecture or visual redesign.
+
+Apply that discipline as follows:
+
+- Resolve the highest-risk behavior first: heatmap performance, then metrics cache/race-safety, then the typed auto-scaling form.
+- For large data surfaces, preprocess into lookup structures before render and avoid per-cell work in templates.
+- For async UI, verify loading, empty, error, cache hit/miss, and rapid interaction behavior.
+- For forms, verify dynamic add/remove behavior, derived cost updates, invalid states, and final payload shape.
+- At the end of each block, record the command or manual scenario that proved the behavior.
 
 ## Current State and Constraints
 
@@ -109,6 +121,8 @@ The service will cache metrics by `serverId` for the current browser session. Pr
 
 The component will model selected server id as reactive state and derive the current view with `switchMap`. The view must show idle, loading, loaded, empty, and error states. Subscriptions should be managed with `async`, `toSignal`, or `takeUntilDestroyed`.
 
+HTTP error handling is part of the metrics networking feature, but a global HTTP interceptor is not a first-pass requirement. Keep errors recoverable locally in the metrics service/component flow. Add a minimal global error-normalization interceptor only as an optional follow-up if implementation exposes duplicated cross-cutting behavior and time remains.
+
 ### Auto-scaling policy form
 
 The form must match `ScalingPolicy` from `src/app/models/scaling-policy.model.ts`:
@@ -163,8 +177,20 @@ TypeScript patterns:
 - Use `Record` only for finite key unions, such as `INSTANCE_PRICES`.
 - Use literal unions or discriminated unions for finite UI states such as `idle`, `loading`, `loaded`, `empty`, and `error`.
 - Do not introduce `any`.
+- Use `unknown` only at real untrusted boundaries if one appears, and narrow it before use.
+- Do not replace `any` with broad casts such as `as SomeType` unless the code has already established that shape.
 - Avoid generic helpers unless the generic type appears in the function contract in a way that connects input and output.
 - Keep data helpers pure and testable outside Angular components.
+- Derive local types from existing model contracts instead of duplicating domain definitions.
+- Use explicit typed form aliases for `ScalingPolicy` and `ScalingRule` controls to keep reactive forms readable without weakening strictness.
+- Prefer finite unions from the models for UI options, rather than stringly-typed arrays that can drift from the domain.
+
+Implementation-specific application:
+
+- Heatmap: type the view model separately from API models, for example `HeatmapColumn`, `HeatmapRow`, and `HeatmapCell`, while keeping `Server` and `Metric` as source contracts.
+- Metrics: type cache keys and observables explicitly, for example `Map<string, Observable<Metric[]>>`, and model UI state as a finite union when adding `idle/loading/loaded/empty/error`.
+- Auto-scaling: derive form control types from `ScalingPolicy` and `ScalingRule`; do not use `UntypedFormGroup`, `UntypedFormArray`, broad casts, or `any`.
+- Zod: do not add it for this test; it remains a future option for real external boundaries, not for the local mock API or hot render paths.
 
 ```mermaid
 flowchart LR
@@ -209,7 +235,7 @@ flowchart TD
 | `NEX-41` | `src/app/components/server-metrics/server-metrics.component.ts`, `.html`, `src/app/models/server.model.ts`, `src/app/models/metric.model.ts` | `src/app/services/server-metrics.service.ts` or colocated `src/app/components/server-metrics/server-metrics.service.ts`, plus service spec | Dedicated service owns servers and metrics API calls | Component no longer injects `HttpClient` directly |
 | `NEX-42` | Service from `NEX-41` | Service and service spec | `Map<string, Observable<Metric[]>>` with `shareReplay({ bufferSize: 1, refCount: false })`; do not cache failed requests | Cache miss, cache hit, shared in-flight request, retry after error |
 | `NEX-43` | `server-metrics.component.ts`, `.html` | Component TS and template | selected server as stream/signal, `switchMap` latest-selection-wins, `async` or `toSignal` consumption | Rapid A -> B selection never shows stale A |
-| `NEX-44` | Metrics component files | Component TS/HTML, possibly small typed state helper | Discriminated union for `idle/loading/loaded/empty/error` if state complexity warrants it | UI states visible and stream remains usable after error |
+| `NEX-44` | Metrics component files | Component TS/HTML, possibly small typed state helper | Discriminated union for `idle/loading/loaded/empty/error` if state complexity warrants it; local recoverable HTTP error handling first, optional interceptor only if duplicated cross-cutting normalization appears | UI states visible and stream remains usable after error |
 
 Metrics state flow:
 
@@ -279,6 +305,8 @@ Metrics:
 - Duplicate requests for the same uncached server share the in-flight request.
 - Rapid selection A -> B must only show B.
 - Error state must not break future selections.
+- Failed requests must not remain permanently cached.
+- A global HTTP interceptor is optional only if local error handling becomes duplicated across unrelated HTTP flows.
 
 Auto-scaling:
 
