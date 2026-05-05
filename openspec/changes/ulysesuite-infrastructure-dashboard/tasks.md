@@ -1,6 +1,6 @@
 ## 1. Spec and setup
 
-- [ ] 1.1 Validate the README requirements against current Angular, model, component, and seed files; align findings to Linear task `NEX-37`.
+- [x] 1.1 Validate the README requirements against current Angular, model, component, and seed files; align findings to Linear task `NEX-37`.
 - [ ] 1.2 Keep OpenSpec artifacts, `docs/technical-implementation-spec.md`, and Linear implementation comments aligned before app code changes.
 - [ ] 1.3 Apply TypeScript guardrails across all tasks: derive types from existing models, use `Map` for runtime keys, `Record` for finite unions, discriminated unions for UI states, `unknown` only at real untrusted boundaries, no broad casts, no `any`, and no Zod for this test.
 - [ ] 1.4 Treat the work as a frontend interview deliverable: keep scope tight, solve the README behavior first, and record edge cases plus command/manual verification for each completed block.
@@ -9,8 +9,8 @@
 
 Implementation guardrails: apply OnPush, derived/preprocessed state, immutable view-model replacement, and stable `@for (...; track ...)`. Do not introduce zoneless Angular or CDK virtual scroll in the first pass; virtual scroll remains a fallback only if the README-required optimization still freezes.
 
-- [ ] 2.1 `NEX-38`: Add focused tests for heatmap indexing, missing metrics, date ordering, and stable row/cell output in a pure view-model spec near `src/app/components/server-heatmap/`.
-- [ ] 2.2 `NEX-38`: Build an indexed heatmap view model with date columns, server rows, and pre-resolved cells using `Map<ServerId, Map<DateKey, Metric>>` internally.
+- [x] 2.1 `NEX-38`: Add focused tests for heatmap indexing, missing metrics, date ordering, and stable row/cell output in a pure view-model spec near `src/app/components/server-heatmap/`.
+- [x] 2.2 `NEX-38`: Build an indexed heatmap view model with date columns, server rows, and pre-resolved cells using `Map<ServerId, Map<DateKey, Metric>>` internally.
 - [ ] 2.3 `NEX-39`: Apply `ChangeDetectionStrategy.OnPush`, immutable assignments, and stable `@for track` expressions in `server-heatmap.component.ts/html`.
 - [ ] 2.4 `NEX-39`: Remove hardcoded day rendering and template lookup/calculation methods from heatmap loops.
 - [ ] 2.5 `NEX-40`: Verify scrollability and cell detail interaction with the seeded 500-server / 60-day dataset.
