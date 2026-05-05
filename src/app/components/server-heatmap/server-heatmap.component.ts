@@ -1,43 +1,37 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin } from 'rxjs';
 import { Server } from '../../models/server.model';
 import { Metric } from '../../models/metric.model';
+import { HeatmapViewModel, buildHeatmapViewModel } from './server-heatmap.viewmodel';
 
 @Component({
   selector: 'app-server-heatmap',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './server-heatmap.component.html',
-  styleUrl: './server-heatmap.component.scss'
+  styleUrl: './server-heatmap.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ServerHeatmapComponent implements OnInit {
   private http = inject(HttpClient);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   
   servers: Server[] = [];
   metrics: Metric[] = [];
-  gridData: { [serverId: string]: Metric[] } = {};
+  viewModel: HeatmapViewModel = buildHeatmapViewModel([], []);
   selectedCell: Metric | null = null;
 
   ngOnInit(): void {
-    this.http.get<Server[]>('http://localhost:3000/servers').subscribe(data => {
-      this.servers = data;
-      this.loadMetrics();
-    });
-  }
-
-  loadMetrics(): void {
-    this.http.get<Metric[]>('http://localhost:3000/metrics').subscribe(data => {
-      this.metrics = data;
-      this.mapMetricsToGrid();
-    });
-  }
-
-  mapMetricsToGrid(): void {
-    this.servers.forEach(server => {
-      this.gridData[server.id] = this.metrics
-        .filter(m => m.serverId === server.id)
-        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+    forkJoin({
+      servers: this.http.get<Server[]>('http://localhost:3000/servers'),
+      metrics: this.http.get<Metric[]>('http://localhost:3000/metrics')
+    }).subscribe(({ servers, metrics }) => {
+      this.servers = servers;
+      this.metrics = metrics;
+      this.viewModel = buildHeatmapViewModel(servers, metrics);
+      this.changeDetectorRef.markForCheck();
     });
   }
 
