@@ -13,7 +13,7 @@ Implementation guardrails: apply OnPush, derived/preprocessed state, immutable v
 - [x] 2.2 `NEX-38`: Build an indexed heatmap view model with date columns, server rows, and pre-resolved cells using `Map<ServerId, Map<DateKey, Metric>>` internally.
 - [x] 2.3 `NEX-39`: Apply `ChangeDetectionStrategy.OnPush`, immutable assignments, and stable `@for track` expressions in `server-heatmap.component.ts/html`.
 - [x] 2.4 `NEX-39`: Remove hardcoded day rendering and template lookup/calculation methods from heatmap loops.
-- [ ] 2.5 `NEX-40`: Verify scrollability and cell detail interaction with the seeded 500-server / 60-day dataset.
+- [x] 2.5 `NEX-40`: Verify scrollability and cell detail interaction with the seeded 500-server / 60-day dataset.
 
 ## 3. Metrics network cache
 
