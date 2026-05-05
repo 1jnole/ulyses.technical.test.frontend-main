@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { forkJoin } from 'rxjs';
-import { Server } from '../../models/server.model';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { Metric } from '../../models/metric.model';
-import { HeatmapViewModel, buildHeatmapViewModel } from './server-heatmap.viewmodel';
+import { buildHeatmapViewModel } from './server-heatmap.viewmodel';
+import { ServerHeatmapService } from './server-heatmap.service';
+
+const emptyHeatmapViewModel = buildHeatmapViewModel([], []);
 
 @Component({
   selector: 'app-server-heatmap',
@@ -14,32 +16,22 @@ import { HeatmapViewModel, buildHeatmapViewModel } from './server-heatmap.viewmo
   styleUrl: './server-heatmap.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ServerHeatmapComponent implements OnInit {
-  private http = inject(HttpClient);
-  private changeDetectorRef = inject(ChangeDetectorRef);
-  
-  servers: Server[] = [];
-  metrics: Metric[] = [];
-  viewModel: HeatmapViewModel = buildHeatmapViewModel([], []);
-  selectedCell: Metric | null = null;
+export class ServerHeatmapComponent {
+  private readonly heatmapService = inject(ServerHeatmapService);
 
-  ngOnInit(): void {
-    forkJoin({
-      servers: this.http.get<Server[]>('http://localhost:3000/servers'),
-      metrics: this.http.get<Metric[]>('http://localhost:3000/metrics')
-    }).subscribe(({ servers, metrics }) => {
-      this.servers = servers;
-      this.metrics = metrics;
-      this.viewModel = buildHeatmapViewModel(servers, metrics);
-      this.changeDetectorRef.markForCheck();
-    });
-  }
+  readonly selectedCell = signal<Metric | null>(null);
+  readonly viewModel = toSignal(
+    this.heatmapService.loadHeatmap().pipe(
+      catchError(() => of(emptyHeatmapViewModel))
+    ),
+    { initialValue: emptyHeatmapViewModel }
+  );
 
   onCellClick(metric: Metric): void {
-    this.selectedCell = metric;
+    this.selectedCell.set(metric);
   }
 
   closeModal(): void {
-    this.selectedCell = null;
+    this.selectedCell.set(null);
   }
 }
