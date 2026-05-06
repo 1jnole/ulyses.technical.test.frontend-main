@@ -49,6 +49,13 @@ testem.log
 # Generated mock API data
 /db.json
 
+# Local agent and planning files
+/AGENTS.md
+/openspec/
+
+# Local course-derived playbooks
+/docs/*-playbook.md
+
 # Browser/test tooling output
 /test-results
 /playwright-report
