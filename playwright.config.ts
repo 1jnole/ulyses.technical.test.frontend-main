@@ -4,6 +4,7 @@ const port = process.env['PORT'] ?? '4200';
 const host = '127.0.0.1';
 const baseURL = `http://${host}:${port}`;
 const isCI = Boolean(process.env['CI']);
+const channel = process.env['PLAYWRIGHT_CHANNEL'];
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,7 +18,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL,
-    channel: 'chrome',
+    ...(channel ? { channel } : {}),
     screenshot: 'only-on-failure',
     trace: isCI ? 'on-first-retry' : 'retain-on-failure'
   },
