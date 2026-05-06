@@ -11,6 +11,7 @@
         [(ngModel)]="selectedServerId" 
         (change)="onServerChange()"
         class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 outline-none transition-all"
+        data-testid="server-select"
       >
         <option value="">Select a server...</option>
         @for (server of servers; track server.id) {
@@ -20,12 +21,12 @@
     </div>
 
     @if (loading) {
-      <div class="flex flex-col items-center justify-center py-20 space-y-4">
+      <div class="flex flex-col items-center justify-center py-20 space-y-4" data-testid="metrics-loading">
         <div class="w-12 h-12 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
         <p class="text-slate-400 font-medium animate-pulse">Fetching metrics from UlysesSuite API...</p>
       </div>
     } @else if (serverMetrics.length > 0) {
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="metrics-summary">
         <div class="p-6 rounded-2xl bg-slate-50 border border-slate-100">
           <h3 class="text-slate-500 text-sm font-semibold uppercase tracking-wider mb-4">Average CPU</h3>
           <div class="text-3xl font-bold text-slate-800">74.2%</div>
@@ -48,7 +49,7 @@
           </thead>
           <tbody class="bg-white divide-y divide-slate-100">
             @for (metric of serverMetrics.slice(0, 5); track metric.id) {
-              <tr>
+              <tr data-testid="metric-row">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ metric.timestamp | date:'short' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.cpuUsage }}%</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.ramUsage }}%</td>
@@ -65,7 +66,7 @@
         </table>
       </div>
     } @else {
-      <div class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl">
+      <div class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl" data-testid="metrics-empty-state">
         <p class="text-slate-400">No data to display. Please select a server above.</p>
       </div>
     }

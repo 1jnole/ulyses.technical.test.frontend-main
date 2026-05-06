@@ -23,6 +23,7 @@
                 formControlName="policyName"
                 class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 focus:border-transparent outline-none transition-all"
                 placeholder="e.g. Production Web Tier"
+                data-testid="policy-name-input"
               >
             </div>
             
@@ -31,6 +32,7 @@
               <select 
                 formControlName="instanceType"
                 class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 focus:border-transparent outline-none transition-all"
+                data-testid="instance-type-select"
               >
                 @for (type of instanceTypes; track type.id) {
                   <option [value]="type.id">{{ type.name }} ({{ type.price }}€/mo )</option>
@@ -42,11 +44,11 @@
           <div class="grid grid-cols-2 gap-4 pt-2">
             <div class="space-y-1">
               <label class="text-sm font-medium text-slate-600">Min Instances</label>
-              <input type="number" formControlName="minInstances" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none">
+              <input type="number" formControlName="minInstances" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none" data-testid="min-instances-input">
             </div>
             <div class="space-y-1">
               <label class="text-sm font-medium text-slate-600">Max Instances</label>
-              <input type="number" formControlName="maxInstances" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none">
+              <input type="number" formControlName="maxInstances" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none" data-testid="max-instances-input">
             </div>
           </div>
         </div>
@@ -76,6 +78,7 @@
             type="submit" 
             [disabled]="policyForm.invalid"
             class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-slate-200"
+            data-testid="create-policy-submit"
           >
             Create Scaling Policy
           </button>
