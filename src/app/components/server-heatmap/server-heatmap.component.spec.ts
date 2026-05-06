@@ -77,23 +77,12 @@ describe('ServerHeatmapComponent', () => {
     expect(metricCells.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('opens and closes the metric detail modal from a selected heatmap cell', () => {
+  it('opens metric detail modals for the current healthy, warning, and critical cells', () => {
     loadHeatmap();
 
-    openHeatmapCellWithStatus('Warning');
-
-    expect(textOf(host())).toContain('Warning');
-    expect(textOf(host())).toContain('76%');
-    expect(textOf(host())).toContain('61%');
-
-    const closeButton = Array.from(host().querySelectorAll('button'))
-      .find(button => button.textContent?.trim() === 'Close') as HTMLButtonElement | undefined;
-
-    expect(closeButton).toBeDefined();
-    closeButton?.click();
-    fixture.detectChanges();
-
-    expect(textOf(host())).not.toContain('Server Detail');
+    assertHeatmapCellDetail({ status: 'Healthy', cpu: '35%', ram: '44%' });
+    assertHeatmapCellDetail({ status: 'Warning', cpu: '76%', ram: '61%' });
+    assertHeatmapCellDetail({ status: 'Critical', cpu: '93%', ram: '88%' });
   });
 
   function loadHeatmap(): void {
@@ -112,6 +101,18 @@ describe('ServerHeatmapComponent', () => {
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
+  }
+
+  function assertHeatmapCellDetail(expected: { status: Metric['status']; cpu: string; ram: string }): void {
+    openHeatmapCellWithStatus(expected.status);
+
+    expect(textOf(host())).toContain(expected.status);
+    expect(textOf(host())).toContain(expected.cpu);
+    expect(textOf(host())).toContain(expected.ram);
+
+    closeDetailModal();
+
+    expect(textOf(host())).not.toContain('Server Detail');
   }
 
   function openHeatmapCellWithStatus(status: Metric['status']): void {

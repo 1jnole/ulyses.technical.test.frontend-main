@@ -55,11 +55,9 @@ test.describe('Dashboard smoke', () => {
     await expect(heatmapCells.first()).toBeVisible();
     expect(await heatmapCells.count()).toBeGreaterThanOrEqual(3);
 
-    await openHeatmapDetailWithStatus(page, 'Warning');
-    await expect(page.getByText('76%')).toBeVisible();
-    await expect(page.getByText('61%')).toBeVisible();
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Server Detail' })).toBeHidden();
+    await expectHeatmapDetail(page, { status: 'Healthy', cpu: '35%', ram: '44%' });
+    await expectHeatmapDetail(page, { status: 'Warning', cpu: '76%', ram: '61%' });
+    await expectHeatmapDetail(page, { status: 'Critical', cpu: '93%', ram: '88%' });
 
     await page.getByRole('link', { name: 'Server Metrics' }).click();
     await expect(page).toHaveURL(/\/server-metrics$/);
@@ -141,6 +139,16 @@ function captureBrowserErrors(page: Page): string[] {
   return errors;
 }
 
+async function expectHeatmapDetail(
+  page: Page,
+  expected: { status: string; cpu: string; ram: string }
+): Promise<void> {
+  await openHeatmapDetailWithStatus(page, expected.status);
+  await expect(page.getByText(expected.cpu)).toBeVisible();
+  await expect(page.getByText(expected.ram)).toBeVisible();
+  await closeHeatmapDetail(page);
+}
+
 async function openHeatmapDetailWithStatus(page: Page, status: string): Promise<void> {
   const cells = page.getByTestId('heatmap-cell');
   const cellCount = await cells.count();
@@ -155,9 +163,13 @@ async function openHeatmapDetailWithStatus(page: Page, status: string): Promise<
       return;
     }
 
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
-    await expect(detailHeading).toBeHidden();
+    await closeHeatmapDetail(page);
   }
 
   throw new Error(`Expected a heatmap cell to open a "${status}" detail`);
+}
+
+async function closeHeatmapDetail(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Server Detail' })).toBeHidden();
 }
