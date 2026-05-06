@@ -11,7 +11,7 @@
       </div>
     </div>
 
-    <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto" aria-label="Dashboard navigation">
+    <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
       @for (item of navItems; track item.path) {
         <a 
           [routerLink]="item.path" 
@@ -19,7 +19,6 @@
           [routerLinkActiveOptions]="{exact: true}"
           class="flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition-all duration-200 group"
           data-testid="dashboard-nav-link"
-          [attr.data-route]="item.path"
         >
           <svg class="w-5 h-5 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="item.icon"></path>

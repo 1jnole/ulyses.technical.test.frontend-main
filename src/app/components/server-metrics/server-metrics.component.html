@@ -49,12 +49,12 @@
           </thead>
           <tbody class="bg-white divide-y divide-slate-100">
             @for (metric of serverMetrics.slice(0, 5); track metric.id) {
-              <tr data-testid="metric-row" [attr.data-metric-id]="metric.id">
+              <tr data-testid="metric-row">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ metric.timestamp | date:'short' }}</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.cpuUsage }}%</td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.ramUsage }}%</td>
                 <td class="px-6 py-4 whitespace-nowrap">
-                  <span class="px-2 py-1 text-[10px] font-bold rounded-full uppercase" [attr.data-status]="metric.status" [ngClass]="{
+                  <span class="px-2 py-1 text-[10px] font-bold rounded-full uppercase" [ngClass]="{
                     'bg-emerald-100 text-emerald-700': metric.status === 'Healthy',
                     'bg-amber-100 text-amber-700': metric.status === 'Warning',
                     'bg-rose-100 text-rose-700': metric.status === 'Critical'

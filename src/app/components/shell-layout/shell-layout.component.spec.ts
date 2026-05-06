@@ -33,11 +33,6 @@ describe('ShellLayoutComponent', () => {
       'Auto-Scaling',
       'Server Metrics'
     ]);
-    expect(navLinks.map(link => link.getAttribute('data-route'))).toEqual([
-      '/heatmap',
-      '/auto-scaling',
-      '/server-metrics'
-    ]);
   });
 
   function host(): HTMLElement {

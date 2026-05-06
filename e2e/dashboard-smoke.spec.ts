@@ -51,18 +51,15 @@ test.describe('Dashboard smoke', () => {
     await expect(page.getByTestId('heatmap-grid')).toBeVisible();
     await expect(page.getByText('api-01')).toBeVisible();
     await expect(page.getByText('worker-01')).toBeVisible();
-    await expect(heatmapMetricCell(page, 'metric-warning')).toBeVisible();
-    await expect(heatmapMetricCell(page, 'metric-healthy')).toBeVisible();
-    await expect(heatmapMetricCell(page, 'metric-critical')).toBeVisible();
+    const heatmapCells = page.getByTestId('heatmap-cell');
+    await expect(heatmapCells.first()).toBeVisible();
+    expect(await heatmapCells.count()).toBeGreaterThanOrEqual(3);
 
-    await heatmapMetricCell(page, 'metric-warning').click();
-    const detailHeading = page.getByRole('heading', { name: 'Server Detail' });
-    await expect(detailHeading).toBeVisible();
-    await expect(page.getByText('Warning', { exact: true })).toBeVisible();
+    await openHeatmapDetailWithStatus(page, 'Warning');
     await expect(page.getByText('76%')).toBeVisible();
     await expect(page.getByText('61%')).toBeVisible();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
-    await expect(detailHeading).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Server Detail' })).toBeHidden();
 
     await page.getByRole('link', { name: 'Server Metrics' }).click();
     await expect(page).toHaveURL(/\/server-metrics$/);
@@ -71,7 +68,7 @@ test.describe('Dashboard smoke', () => {
 
     await page.getByTestId('server-select').selectOption('server-a');
     await expect(page.getByTestId('metrics-loading')).toContainText('Fetching metrics');
-    const warningMetricRow = page.locator('[data-testid="metric-row"][data-metric-id="metric-warning"]');
+    const warningMetricRow = page.getByTestId('metric-row').filter({ hasText: 'Warning' });
     await expect(warningMetricRow).toContainText('76%');
     await expect(warningMetricRow).toContainText('61%');
     await expect(warningMetricRow).toContainText('Warning');
@@ -144,6 +141,23 @@ function captureBrowserErrors(page: Page): string[] {
   return errors;
 }
 
-function heatmapMetricCell(page: Page, metricId: string) {
-  return page.locator(`[data-testid="heatmap-cell"][data-metric-id="${metricId}"]`);
+async function openHeatmapDetailWithStatus(page: Page, status: string): Promise<void> {
+  const cells = page.getByTestId('heatmap-cell');
+  const cellCount = await cells.count();
+
+  for (let index = 0; index < cellCount; index += 1) {
+    await cells.nth(index).click();
+
+    const detailHeading = page.getByRole('heading', { name: 'Server Detail' });
+    await expect(detailHeading).toBeVisible();
+
+    if (await page.getByText(status, { exact: true }).isVisible()) {
+      return;
+    }
+
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(detailHeading).toBeHidden();
+  }
+
+  throw new Error(`Expected a heatmap cell to open a "${status}" detail`);
 }

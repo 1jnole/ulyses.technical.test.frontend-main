@@ -17,7 +17,7 @@
         </thead>
         <tbody class="bg-white divide-y divide-slate-200">
           @for (server of servers; track server.id) {
-            <tr data-testid="heatmap-server-row" [attr.data-server-id]="server.id">
+            <tr data-testid="heatmap-server-row">
               <td class="px-3 py-2 whitespace-nowrap text-xs font-semibold text-slate-700 sticky left-0 bg-white border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                 {{ server.hostname }}
               </td>
@@ -27,9 +27,6 @@
                   class="p-0 border-r border-slate-100 cursor-pointer transition-transform hover:scale-110 hover:z-20 relative"
                   [title]="metric.timestamp | date:'short'"
                   data-testid="heatmap-cell"
-                  [attr.data-metric-id]="metric.id"
-                  [attr.data-status]="metric.status"
-                  [attr.aria-label]="server.hostname + ' ' + metric.status + ' CPU ' + metric.cpuUsage + '% RAM ' + metric.ramUsage + '%'"
                 >
                   <div 
                     class="w-8 h-8 mx-auto"
