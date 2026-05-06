@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "seed": "node seed.js",
     "api": "json-server --watch db.json --delay 2500"
   },

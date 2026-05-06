@@ -3,10 +3,14 @@ import { defineConfig } from '@playwright/test';
 const port = process.env['PORT'] ?? '4200';
 const host = '127.0.0.1';
 const baseURL = `http://${host}:${port}`;
+const isCI = Boolean(process.env['CI']);
 
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 1 : undefined,
   expect: {
     timeout: 10_000
   },
@@ -14,7 +18,8 @@ export default defineConfig({
   use: {
     baseURL,
     channel: 'chrome',
-    trace: 'on-first-retry'
+    screenshot: 'only-on-failure',
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure'
   },
   webServer: {
     command: `npm start -- --host ${host} --port ${port}`,

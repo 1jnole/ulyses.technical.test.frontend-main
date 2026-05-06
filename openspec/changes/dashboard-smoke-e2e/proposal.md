@@ -7,9 +7,11 @@ This change adds one minimal smoke/e2e layer above the component tests before th
 ## What Changes
 
 - Add Playwright test tooling with a single smoke journey.
+- Add npm scripts for headless smoke execution and local Playwright UI debugging.
 - Start the Angular dev server through Playwright `webServer`.
 - Mock the existing `/servers` and `/metrics` API calls in the browser test.
-- Verify the current dashboard shell, heatmap, server metrics, and auto-scaling form happy path.
+- Verify the current dashboard shell, heatmap, heatmap detail modal, server metrics, and auto-scaling form happy path.
+- Fail diagnostically on unexpected mock API endpoints and browser errors.
 - Keep the e2e scope intentionally small and avoid visual snapshots.
 
 ## Capabilities

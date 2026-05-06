@@ -20,7 +20,13 @@ The smoke/e2e layer MUST cover the current happy path across the dashboard surfa
 
 #### Scenario: Heatmap route renders data
 - **WHEN** the default route loads the heatmap view
-- **THEN** mocked server and metric data are visible enough to prove the route is wired
+- **THEN** mocked server and known metric data are visible enough to prove the route is wired
+- **AND** the smoke test does not depend on the exact total number of rendered heatmap cells
+
+#### Scenario: Heatmap cell opens detail
+- **WHEN** the user clicks a rendered heatmap metric cell
+- **THEN** the metric detail dialog opens with the selected status, CPU, and RAM values
+- **AND** the user can close the dialog
 
 #### Scenario: Server metrics route renders selected data
 - **WHEN** the user navigates to Server Metrics and selects a server
@@ -37,3 +43,7 @@ The smoke/e2e layer MUST NOT introduce broad visual regression, large snapshots,
 #### Scenario: Smoke test is committed
 - **WHEN** this change is complete
 - **THEN** it contains only the minimal smoke journey needed to cover bootstrap, routing, mocked API wiring, and one happy-path interaction per relevant surface
+
+#### Scenario: Smoke test fails diagnostically
+- **WHEN** the app calls an unexpected mocked API endpoint or emits a browser error during the smoke journey
+- **THEN** the smoke test fails with captured diagnostic information

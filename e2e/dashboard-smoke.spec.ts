@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 
 const servers = [
   { id: 'server-a', hostname: 'api-01', region: 'eu-west-1', type: 'm5.large' },
@@ -32,61 +32,118 @@ const metrics = [
   }
 ];
 
-test.beforeEach(async ({ page }) => {
-  await page.route('http://localhost:3000/servers', async route => {
-    await route.fulfill({
-      json: servers,
-      headers: { 'access-control-allow-origin': '*' }
-    });
+test.describe('Dashboard smoke', () => {
+  test('boots, navigates routes, and renders mocked dashboard data', async ({ page }) => {
+    const browserErrors = captureBrowserErrors(page);
+    const unexpectedApiRequests = await mockDashboardApi(page);
+
+    await page.goto('/');
+
+    await expect(page).toHaveURL(/\/heatmap$/);
+    await expect(page.getByRole('heading', { name: 'UlysesSuite' })).toBeVisible();
+    await expect(page.getByTestId('dashboard-nav-link')).toHaveText([
+      'Heatmap Grid',
+      'Auto-Scaling',
+      'Server Metrics'
+    ]);
+
+    await expect(page.getByRole('heading', { name: 'Infrastructure Heatmap' })).toBeVisible();
+    await expect(page.getByTestId('heatmap-grid')).toBeVisible();
+    await expect(page.getByText('api-01')).toBeVisible();
+    await expect(page.getByText('worker-01')).toBeVisible();
+    await expect(heatmapMetricCell(page, 'metric-warning')).toBeVisible();
+    await expect(heatmapMetricCell(page, 'metric-healthy')).toBeVisible();
+    await expect(heatmapMetricCell(page, 'metric-critical')).toBeVisible();
+
+    await heatmapMetricCell(page, 'metric-warning').click();
+    const detailHeading = page.getByRole('heading', { name: 'Server Detail' });
+    await expect(detailHeading).toBeVisible();
+    await expect(page.getByText('Warning', { exact: true })).toBeVisible();
+    await expect(page.getByText('76%')).toBeVisible();
+    await expect(page.getByText('61%')).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(detailHeading).toBeHidden();
+
+    await page.getByRole('link', { name: 'Server Metrics' }).click();
+    await expect(page).toHaveURL(/\/server-metrics$/);
+    await expect(page.getByRole('heading', { name: 'Server Performance Metrics' })).toBeVisible();
+    await expect(page.getByTestId('metrics-empty-state')).toContainText('No data to display');
+
+    await page.getByTestId('server-select').selectOption('server-a');
+    await expect(page.getByTestId('metrics-loading')).toContainText('Fetching metrics');
+    const warningMetricRow = page.locator('[data-testid="metric-row"][data-metric-id="metric-warning"]');
+    await expect(warningMetricRow).toContainText('76%');
+    await expect(warningMetricRow).toContainText('61%');
+    await expect(warningMetricRow).toContainText('Warning');
+
+    await page.getByRole('link', { name: 'Auto-Scaling' }).click();
+    await expect(page).toHaveURL(/\/auto-scaling$/);
+    await expect(page.getByRole('heading', { name: 'Create Auto-Scaling Policy' })).toBeVisible();
+
+    const submitButton = page.getByTestId('create-policy-submit');
+    await expect(submitButton).toBeDisabled();
+    await page.getByTestId('policy-name-input').fill('Production Web Tier');
+    await expect(submitButton).toBeEnabled();
+
+    expect(unexpectedApiRequests).toEqual([]);
+    expect(browserErrors).toEqual([]);
   });
+});
 
-  await page.route('http://localhost:3000/metrics**', async route => {
+async function mockDashboardApi(page: Page): Promise<string[]> {
+  const unexpectedApiRequests: string[] = [];
+
+  await page.route('http://localhost:3000/**', async route => {
     const url = new URL(route.request().url());
-    const selectedServerId = url.searchParams.get('serverId');
-    const body = selectedServerId
-      ? metrics.filter(metric => metric.serverId === selectedServerId)
-      : metrics;
 
-    if (selectedServerId) {
-      await new Promise(resolve => setTimeout(resolve, 150));
+    if (url.pathname === '/servers') {
+      await route.fulfill({
+        json: servers,
+        headers: { 'access-control-allow-origin': '*' }
+      });
+      return;
     }
 
-    await route.fulfill({
-      json: body,
-      headers: { 'access-control-allow-origin': '*' }
-    });
+    if (url.pathname === '/metrics') {
+      const selectedServerId = url.searchParams.get('serverId');
+      const body = selectedServerId
+        ? metrics.filter(metric => metric.serverId === selectedServerId)
+        : metrics;
+
+      if (selectedServerId) {
+        await new Promise(resolve => setTimeout(resolve, 150));
+      }
+
+      await route.fulfill({
+        json: body,
+        headers: { 'access-control-allow-origin': '*' }
+      });
+      return;
+    }
+
+    unexpectedApiRequests.push(route.request().url());
+    await route.abort('failed');
   });
-});
 
-test('smoke: dashboard boots, routes render, and mocked API data flows', async ({ page }) => {
-  await page.goto('/');
+  return unexpectedApiRequests;
+}
 
-  await expect(page.getByRole('heading', { name: 'UlysesSuite' })).toBeVisible();
-  await expect(page.getByTestId('dashboard-nav-link')).toHaveText([
-    'Heatmap Grid',
-    'Auto-Scaling',
-    'Server Metrics'
-  ]);
+function captureBrowserErrors(page: Page): string[] {
+  const errors: string[] = [];
 
-  await expect(page.getByRole('heading', { name: 'Infrastructure Heatmap' })).toBeVisible();
-  await expect(page.getByText('api-01')).toBeVisible();
-  await expect(page.getByTestId('heatmap-cell')).toHaveCount(3);
+  page.on('pageerror', error => {
+    errors.push(error.message);
+  });
 
-  await page.getByRole('link', { name: 'Server Metrics' }).click();
-  await expect(page.getByRole('heading', { name: 'Server Performance Metrics' })).toBeVisible();
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+  });
 
-  await page.getByTestId('server-select').selectOption('server-a');
-  await expect(page.getByTestId('metrics-loading')).toContainText('Fetching metrics');
-  const warningMetricRow = page.locator('[data-testid="metric-row"][data-metric-id="metric-warning"]');
-  await expect(warningMetricRow).toContainText('76%');
-  await expect(warningMetricRow).toContainText('61%');
-  await expect(warningMetricRow).toContainText('Warning');
+  return errors;
+}
 
-  await page.getByRole('link', { name: 'Auto-Scaling' }).click();
-  await expect(page.getByRole('heading', { name: 'Create Auto-Scaling Policy' })).toBeVisible();
-
-  const submitButton = page.getByTestId('create-policy-submit');
-  await expect(submitButton).toBeDisabled();
-  await page.getByTestId('policy-name-input').fill('Production Web Tier');
-  await expect(submitButton).toBeEnabled();
-});
+function heatmapMetricCell(page: Page, metricId: string) {
+  return page.locator(`[data-testid="heatmap-cell"][data-metric-id="${metricId}"]`);
+}
