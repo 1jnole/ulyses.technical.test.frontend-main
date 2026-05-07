@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { queryAllByTestId } from '@testing-library/dom';
 
-import { Metric } from '../../models/metric.model';
-import { Server } from '../../models/server.model';
-import { queryAllByTestId, textOf } from '../../testing/dom-test-helpers';
-import { ServerHeatmapComponent } from './server-heatmap.component';
+import { Metric } from '@dashboard/models/metric.model';
+import { Server } from '@dashboard/models/server.model';
+import { ServerHeatmapComponent } from '@dashboard/features/server-heatmap/server-heatmap.component';
 
 describe('ServerHeatmapComponent', () => {
   let component: ServerHeatmapComponent;
@@ -70,9 +70,9 @@ describe('ServerHeatmapComponent', () => {
     const serverRows = queryAllByTestId(host(), 'heatmap-server-row');
     const metricCells = queryAllByTestId(host(), 'heatmap-cell');
 
-    expect(textOf(host())).toContain('Infrastructure Heatmap');
-    expect(textOf(host())).toContain('api-01');
-    expect(textOf(host())).toContain('worker-01');
+    expect(host().textContent ?? '').toContain('Infrastructure Heatmap');
+    expect(host().textContent ?? '').toContain('api-01');
+    expect(host().textContent ?? '').toContain('worker-01');
     expect(serverRows.length).toBe(2);
     expect(metricCells.length).toBeGreaterThanOrEqual(3);
   });
@@ -106,13 +106,13 @@ describe('ServerHeatmapComponent', () => {
   function assertHeatmapCellDetail(expected: { status: Metric['status']; cpu: string; ram: string }): void {
     openHeatmapCellWithStatus(expected.status);
 
-    expect(textOf(host())).toContain(expected.status);
-    expect(textOf(host())).toContain(expected.cpu);
-    expect(textOf(host())).toContain(expected.ram);
+    expect(host().textContent ?? '').toContain(expected.status);
+    expect(host().textContent ?? '').toContain(expected.cpu);
+    expect(host().textContent ?? '').toContain(expected.ram);
 
     closeDetailModal();
 
-    expect(textOf(host())).not.toContain('Server Detail');
+    expect(host().textContent ?? '').not.toContain('Server Detail');
   }
 
   function openHeatmapCellWithStatus(status: Metric['status']): void {
@@ -122,8 +122,8 @@ describe('ServerHeatmapComponent', () => {
       cell.click();
       fixture.detectChanges();
 
-      if (textOf(host()).includes(status)) {
-        expect(textOf(host())).toContain('Server Detail');
+      if ((host().textContent ?? '').includes(status)) {
+        expect(host().textContent ?? '').toContain('Server Detail');
         return;
       }
 
