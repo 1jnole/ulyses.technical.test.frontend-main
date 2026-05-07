@@ -2,13 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { getAllByTestId, getByTestId } from '@testing-library/dom';
 
 import { AutoScalingFormComponent } from '@dashboard/features/auto-scaling/auto-scaling-form.component';
-import { INSTANCE_PRICES, ScalingPolicy } from '@dashboard/models/scaling-policy.model';
+import { INSTANCE_PRICES } from '@dashboard/models/scaling-policy.model';
+import type { BaseInstanceType } from '@dashboard/models/scaling-policy.model';
 
-const EXPECTED_INSTANCE_TYPES: ScalingPolicy['baseInstanceType'][] = [
-  't3.medium',
-  'm5.large',
-  'c6g.xlarge'
-];
+const EXPECTED_INSTANCE_TYPES: BaseInstanceType[] = ['t3.medium', 'm5.large', 'c6g.xlarge'];
 
 describe('AutoScalingFormComponent', () => {
   let component: AutoScalingFormComponent;
@@ -16,10 +13,9 @@ describe('AutoScalingFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AutoScalingFormComponent]
-    })
-    .compileComponents();
-    
+      imports: [AutoScalingFormComponent],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(AutoScalingFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -48,7 +44,7 @@ describe('AutoScalingFormComponent', () => {
       policyName: '',
       baseInstanceType: 't3.medium',
       baseNodes: 1,
-      rules: []
+      rules: [],
     });
   });
 
@@ -67,7 +63,7 @@ describe('AutoScalingFormComponent', () => {
 
   it('keeps the current instance and base capacity controls available', () => {
     const instanceSelect = getByTestId<HTMLSelectElement>(host(), 'instance-type-select');
-    const instanceTypeValues = Array.from(instanceSelect.options).map(option => option.value);
+    const instanceTypeValues = Array.from(instanceSelect.options).map((option) => option.value);
 
     expect(instanceTypeValues).toEqual(EXPECTED_INSTANCE_TYPES);
     expect(getByTestId(host(), 'base-nodes-input')).not.toBeNull();
@@ -78,9 +74,7 @@ describe('AutoScalingFormComponent', () => {
     fixture.detectChanges();
 
     expect(getAllByTestId(host(), 'scaling-rule').length).toBe(1);
-    expect(component.policyForm.getRawValue().rules).toEqual([
-      { metric: 'CPU', operator: '>', threshold: 80, adjustment: 1 }
-    ]);
+    expect(component.policyForm.getRawValue().rules).toEqual([{ metric: 'CPU', operator: '>', threshold: 80, adjustment: 1 }]);
 
     getByTestId<HTMLButtonElement>(host(), 'remove-rule-0').click();
     fixture.detectChanges();
@@ -116,7 +110,7 @@ describe('AutoScalingFormComponent', () => {
       policyName: 'Production Web Tier',
       baseInstanceType: 't3.medium',
       baseNodes: 1,
-      rules: []
+      rules: [],
     });
     expect(window.alert).toHaveBeenCalledWith('Policy saved successfully (check console)');
   });

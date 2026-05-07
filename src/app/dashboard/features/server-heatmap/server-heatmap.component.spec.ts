@@ -14,7 +14,7 @@ describe('ServerHeatmapComponent', () => {
 
   const servers: Server[] = [
     { id: 'server-a', hostname: 'api-01', region: 'eu-west-1', type: 'm5.large' },
-    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' }
+    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' },
   ];
 
   const metrics: Metric[] = [
@@ -24,7 +24,7 @@ describe('ServerHeatmapComponent', () => {
       timestamp: '2026-01-02T00:00:00.000Z',
       cpuUsage: 76,
       ramUsage: 61,
-      status: 'Warning'
+      status: 'Warning',
     },
     {
       id: 'metric-healthy',
@@ -32,7 +32,7 @@ describe('ServerHeatmapComponent', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 35,
       ramUsage: 44,
-      status: 'Healthy'
+      status: 'Healthy',
     },
     {
       id: 'metric-critical',
@@ -40,17 +40,16 @@ describe('ServerHeatmapComponent', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 93,
       ramUsage: 88,
-      status: 'Critical'
-    }
+      status: 'Critical',
+    },
   ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ServerHeatmapComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
-    })
-    .compileComponents();
-    
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(ServerHeatmapComponent);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
@@ -121,7 +120,7 @@ describe('ServerHeatmapComponent', () => {
 
     const dateColumns = queryAllByTestId<HTMLTableCellElement>(host(), 'heatmap-date-column');
 
-    expect(dateColumns.map(column => column.textContent?.trim())).toEqual(['Jan 1', 'Jan 2']);
+    expect(dateColumns.map((column) => column.textContent?.trim())).toEqual(['Jan 1', 'Jan 2']);
     expect(host().textContent ?? '').not.toContain('Day 30');
   }));
 
@@ -165,20 +164,27 @@ describe('ServerHeatmapComponent', () => {
   }));
 
   it('limits rendered server rows for large heatmap datasets', fakeAsync(() => {
-    const largeServers = Array.from({ length: 80 }, (_, index) => ({
-      id: `server-${index}`,
-      hostname: `server-${index}`,
-      region: 'eu-west-1',
-      type: 'm5.large'
-    } satisfies Server));
-    const largeMetrics = largeServers.map(server => ({
-      id: `metric-${server.id}`,
-      serverId: server.id,
-      timestamp: '2026-01-01T00:00:00.000Z',
-      cpuUsage: 35,
-      ramUsage: 44,
-      status: 'Healthy'
-    } satisfies Metric));
+    const largeServers = Array.from(
+      { length: 80 },
+      (_, index) =>
+        ({
+          id: `server-${index}`,
+          hostname: `server-${index}`,
+          region: 'eu-west-1',
+          type: 'm5.large',
+        }) satisfies Server,
+    );
+    const largeMetrics = largeServers.map(
+      (server) =>
+        ({
+          id: `metric-${server.id}`,
+          serverId: server.id,
+          timestamp: '2026-01-01T00:00:00.000Z',
+          cpuUsage: 35,
+          ramUsage: 44,
+          status: 'Healthy',
+        }) satisfies Metric,
+    );
 
     loadHeatmap(largeServers, largeMetrics);
 
@@ -230,10 +236,7 @@ describe('ServerHeatmapComponent', () => {
     fixture.detectChanges();
   }
 
-  function flushHeatmapRequests(
-    nextServers: readonly Server[] = servers,
-    nextMetrics: readonly Metric[] = metrics
-  ): void {
+  function flushHeatmapRequests(nextServers: readonly Server[] = servers, nextMetrics: readonly Metric[] = metrics): void {
     const serversRequest = http.expectOne('http://localhost:3000/servers');
     expect(serversRequest.request.method).toBe('GET');
     serversRequest.flush(nextServers);
@@ -278,8 +281,9 @@ describe('ServerHeatmapComponent', () => {
   }
 
   function closeDetailModal(): void {
-    const closeButton = Array.from(host().querySelectorAll('button'))
-      .find(button => button.textContent?.trim() === 'Close') as HTMLButtonElement | undefined;
+    const closeButton = Array.from(host().querySelectorAll('button')).find((button) => button.textContent?.trim() === 'Close') as
+      | HTMLButtonElement
+      | undefined;
 
     closeButton?.click();
     fixture.detectChanges();

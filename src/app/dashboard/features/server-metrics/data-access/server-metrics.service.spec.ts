@@ -15,20 +15,17 @@ describe('ServerMetricsService', () => {
     id: 'web-prod-01',
     hostname: 'web-prod-01',
     region: 'eu-west-1',
-    type: 'm5.large'
+    type: 'm5.large',
   };
 
   const workerServer: Server = {
     id: 'worker-prod-01',
     hostname: 'worker-prod-01',
     region: 'us-east-1',
-    type: 't3.medium'
+    type: 't3.medium',
   };
 
-  const servers: Server[] = [
-    webServer,
-    workerServer
-  ];
+  const servers: Server[] = [webServer, workerServer];
 
   const webServerMetrics: Metric[] = [
     {
@@ -37,17 +34,13 @@ describe('ServerMetricsService', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 72,
       ramUsage: 64,
-      status: 'Warning'
-    }
+      status: 'Warning',
+    },
   ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ServerMetricsService,
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [ServerMetricsService, provideHttpClient(), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(ServerMetricsService);

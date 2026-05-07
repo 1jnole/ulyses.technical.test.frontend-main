@@ -11,10 +11,9 @@ describe('ShellLayoutComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ShellLayoutComponent],
-      providers: [provideRouter([])]
-    })
-    .compileComponents();
-    
+      providers: [provideRouter([])],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(ShellLayoutComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -28,11 +27,7 @@ describe('ShellLayoutComponent', () => {
     const navLinks = queryAllByTestId<HTMLAnchorElement>(host(), 'dashboard-nav-link');
 
     expect(host().textContent ?? '').toContain('UlysesSuite');
-    expect(navLinks.map(link => link.textContent?.trim())).toEqual([
-      'Heatmap Grid',
-      'Auto-Scaling',
-      'Server Metrics'
-    ]);
+    expect(navLinks.map((link) => link.textContent?.trim())).toEqual(['Heatmap Grid', 'Auto-Scaling', 'Server Metrics']);
   });
 
   function host(): HTMLElement {

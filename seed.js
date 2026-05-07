@@ -13,7 +13,7 @@ const generateData = () => {
       id: serverId,
       hostname: `server-${faker.string.alphanumeric(6).toLowerCase()}`,
       region: faker.helpers.arrayElement(regions),
-      type: faker.helpers.arrayElement(types)
+      type: faker.helpers.arrayElement(types),
     });
 
     // Generate exactly one metric per day for the last 60 consecutive days
@@ -21,7 +21,7 @@ const generateData = () => {
     for (let j = 0; j < 60; j++) {
       const date = new Date(now);
       date.setDate(date.getDate() - (59 - j)); // From 59 days ago up to today
-      
+
       const cpu = faker.number.int({ min: 5, max: 99 });
       const ram = faker.number.int({ min: 10, max: 95 });
       let status = 'Healthy';
@@ -34,7 +34,7 @@ const generateData = () => {
         timestamp: date.toISOString(),
         cpuUsage: cpu,
         ramUsage: ram,
-        status: status
+        status: status,
       });
     }
   }

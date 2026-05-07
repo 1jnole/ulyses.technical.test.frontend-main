@@ -5,7 +5,7 @@ import { DashboardApiService } from '@dashboard/data-access/dashboard-api.servic
 import { Metric } from '@dashboard/models/metric.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ServerMetricsService {
   private readonly api = inject(DashboardApiService);
@@ -32,13 +32,13 @@ export class ServerMetricsService {
 
   private createMetricsRequest(serverId: string): Observable<readonly Metric[]> {
     const request$ = this.api.getMetricsByServerId(serverId).pipe(
-      tap(metrics => {
+      tap((metrics) => {
         this.resolvedMetricsCache.set(serverId, metrics);
       }),
       finalize(() => {
         this.pendingMetricsRequests.delete(serverId);
       }),
-      shareReplay({ bufferSize: 1, refCount: true })
+      shareReplay({ bufferSize: 1, refCount: true }),
     );
 
     this.pendingMetricsRequests.set(serverId, request$);

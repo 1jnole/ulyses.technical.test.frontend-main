@@ -13,7 +13,7 @@ describe('DashboardApiService', () => {
 
   const servers: readonly Server[] = [
     { id: 'server-a', hostname: 'api-01', region: 'eu-west-1', type: 'm5.large' },
-    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' }
+    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' },
   ];
 
   const metrics: readonly Metric[] = [
@@ -23,16 +23,13 @@ describe('DashboardApiService', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 72,
       ramUsage: 64,
-      status: 'Warning'
-    }
+      status: 'Warning',
+    },
   ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting()
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(DashboardApiService);

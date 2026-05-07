@@ -15,20 +15,17 @@ describe('ServerMetricsComponent', () => {
     id: 'web-prod-01',
     hostname: 'web-prod-01',
     region: 'eu-west-1',
-    type: 'm5.large'
+    type: 'm5.large',
   };
 
   const workerServer: Server = {
     id: 'worker-prod-01',
     hostname: 'worker-prod-01',
     region: 'us-east-1',
-    type: 't3.medium'
+    type: 't3.medium',
   };
 
-  const servers: Server[] = [
-    webServer,
-    workerServer
-  ];
+  const servers: Server[] = [webServer, workerServer];
 
   const webServerMetrics: Metric[] = [
     {
@@ -37,8 +34,8 @@ describe('ServerMetricsComponent', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 72,
       ramUsage: 64,
-      status: 'Warning'
-    }
+      status: 'Warning',
+    },
   ];
 
   const workerServerMetrics: Metric[] = [
@@ -48,16 +45,15 @@ describe('ServerMetricsComponent', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 41,
       ramUsage: 55,
-      status: 'Healthy'
-    }
+      status: 'Healthy',
+    },
   ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ServerMetricsComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
-    })
-    .compileComponents();
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ServerMetricsComponent);
     http = TestBed.inject(HttpTestingController);
@@ -86,13 +82,9 @@ describe('ServerMetricsComponent', () => {
       loadServers();
 
       const serverSelect = getByTestId<HTMLSelectElement>(host(), 'server-select');
-      const options = Array.from(serverSelect.options).map(option => option.textContent?.trim());
+      const options = Array.from(serverSelect.options).map((option) => option.textContent?.trim());
 
-      expect(options).toEqual([
-        'Select a server...',
-        'web-prod-01 (eu-west-1)',
-        'worker-prod-01 (us-east-1)'
-      ]);
+      expect(options).toEqual(['Select a server...', 'web-prod-01 (eu-west-1)', 'worker-prod-01 (us-east-1)']);
       expectTestIdTextToContain('metrics-empty-state', 'No data to display. Please select a server above.');
       expectNoMetricsRequest(webServer.id);
     });

@@ -39,9 +39,7 @@
           }
 
           @if (serverList.kind === 'error') {
-            <p id="server-list-error" class="mt-2 text-sm text-rose-600" data-testid="server-list-error">
-              Unable to load the server list.
-            </p>
+            <p id="server-list-error" class="mt-2 text-sm text-rose-600" data-testid="server-list-error">Unable to load the server list.</p>
           }
         </div>
 
@@ -84,7 +82,9 @@
                   <tbody class="bg-white divide-y divide-slate-100">
                     @for (metric of state.tableMetrics; track metric.id) {
                       <tr data-testid="metric-row">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ metric.timestamp | date:'short' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                          {{ metric.timestamp | date: 'short' }}
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.cpuUsage }}%</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.ramUsage }}%</td>
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -96,7 +96,8 @@
                             [class.text-amber-700]="metric.status === 'Warning'"
                             [class.bg-rose-100]="metric.status === 'Critical'"
                             [class.text-rose-700]="metric.status === 'Critical'"
-                          >{{ metric.status }}</span>
+                            >{{ metric.status }}</span
+                          >
                         </td>
                       </tr>
                     }
