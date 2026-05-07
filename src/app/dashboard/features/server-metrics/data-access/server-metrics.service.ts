@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, finalize, of, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap } from 'rxjs';
 
 import { DashboardApiService } from '@dashboard/data-access/dashboard-api.service';
 import { Metric } from '@dashboard/models/metric.model';
@@ -12,9 +12,7 @@ export class ServerMetricsService {
   private readonly resolvedMetricsCache = new Map<string, readonly Metric[]>();
   private readonly pendingMetricsRequests = new Map<string, Observable<readonly Metric[]>>();
 
-  readonly servers$ = defer(() => this.api.getServers()).pipe(
-    shareReplay({ bufferSize: 1, refCount: true })
-  );
+  readonly servers$ = this.api.getServers();
 
   getMetricsByServerId(serverId: string): Observable<readonly Metric[]> {
     const resolvedMetrics = this.resolvedMetricsCache.get(serverId);

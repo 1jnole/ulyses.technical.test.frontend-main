@@ -16,11 +16,11 @@ const generateData = () => {
       type: faker.helpers.arrayElement(types)
     });
 
-    // Generate exactly one metric per day for the last 30 consecutive days
+    // Generate exactly one metric per day for the last 60 consecutive days
     const now = new Date();
-    for (let j = 0; j < 30; j++) {
+    for (let j = 0; j < 60; j++) {
       const date = new Date(now);
-      date.setDate(date.getDate() - (29 - j)); // From 29 days ago up to today
+      date.setDate(date.getDate() - (59 - j)); // From 59 days ago up to today
       
       const cpu = faker.number.int({ min: 5, max: 99 });
       const ram = faker.number.int({ min: 10, max: 95 });
@@ -44,4 +44,4 @@ const generateData = () => {
 
 const data = generateData();
 fs.writeFileSync('db.json', JSON.stringify(data, null, 2));
-console.log('Generated db.json with 300 servers and 3000 metrics.');
+console.log('Generated db.json with 500 servers and 30000 metrics.');

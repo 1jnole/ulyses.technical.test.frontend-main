@@ -68,6 +68,20 @@ describe('ServerMetricsComponent', () => {
   });
 
   describe('server list', () => {
+    it('shows a loader while server options are pending', () => {
+      fixture.detectChanges();
+
+      expect(queryByTestId(host(), 'server-select')).toBeNull();
+      expectTestIdTextToContain('server-list-loading', 'Loading servers...');
+
+      const serversRequest = expectServersRequest();
+      serversRequest.flush(servers);
+      fixture.detectChanges();
+
+      expect(queryByTestId(host(), 'server-list-loading')).toBeNull();
+      expect(getByTestId<HTMLSelectElement>(host(), 'server-select').disabled).toBeFalse();
+    });
+
     it('loads server options and renders the idle metrics state', () => {
       loadServers();
 
