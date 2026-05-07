@@ -35,11 +35,11 @@
             <div class="space-y-1">
               <label class="text-sm font-medium text-slate-600">Instance Type</label>
               <select
-                formControlName="instanceType"
+                formControlName="baseInstanceType"
                 class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 focus:border-transparent outline-none transition-all"
                 data-testid="instance-type-select"
               >
-                @for (type of instanceTypes; track type.id) {
+                @for (type of instanceOptions; track type.id) {
                   <option [value]="type.id">{{ type.name }} ({{ type.price }}€/mo )</option>
                 }
               </select>
@@ -48,21 +48,12 @@
 
           <div class="grid grid-cols-2 gap-4 pt-2">
             <div class="space-y-1">
-              <label class="text-sm font-medium text-slate-600">Min Instances</label>
+              <label class="text-sm font-medium text-slate-600">Base Nodes</label>
               <input
                 type="number"
-                formControlName="minInstances"
+                formControlName="baseNodes"
                 class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                data-testid="min-instances-input"
-              />
-            </div>
-            <div class="space-y-1">
-              <label class="text-sm font-medium text-slate-600">Max Instances</label>
-              <input
-                type="number"
-                formControlName="maxInstances"
-                class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none"
-                data-testid="max-instances-input"
+                data-testid="base-nodes-input"
               />
             </div>
           </div>
@@ -81,7 +72,9 @@
             </h2>
             <button
               type="button"
-              class="text-sm font-semibold text-slate-400 cursor-not-allowed flex items-center gap-1"
+              class="text-sm font-semibold text-slate-400 flex items-center gap-1"
+              data-testid="add-rule-button"
+              (click)="addRule()"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -95,8 +88,70 @@
             </button>
           </div>
 
-          <div class="p-8 border-2 border-dashed border-slate-100 rounded-2xl text-center space-y-2">
-            <p class="text-slate-400 italic">No rules defined yet.</p>
+          <div formArrayName="rules" class="space-y-3">
+            @for (rule of rules.controls; track rule; let index = $index) {
+              <div
+                [formGroupName]="index"
+                class="grid grid-cols-1 md:grid-cols-[1fr_0.8fr_1fr_1fr_auto] gap-3 items-end rounded-2xl border border-slate-200 p-4"
+                data-testid="scaling-rule"
+              >
+                <div class="space-y-1">
+                  <label class="text-sm font-medium text-slate-600">Metric</label>
+                  <select
+                    formControlName="metric"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
+                  >
+                    @for (metric of metricOptions; track metric) {
+                      <option [value]="metric">{{ metric }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-sm font-medium text-slate-600">When</label>
+                  <select
+                    formControlName="operator"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
+                  >
+                    @for (operator of operatorOptions; track operator) {
+                      <option [value]="operator">{{ operator }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-sm font-medium text-slate-600">Threshold</label>
+                  <input
+                    type="number"
+                    formControlName="threshold"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
+                  />
+                </div>
+
+                <div class="space-y-1">
+                  <label class="text-sm font-medium text-slate-600">Adjustment</label>
+                  <input
+                    type="number"
+                    formControlName="adjustment"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  class="px-3 py-2 rounded-xl border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200"
+                  [attr.data-testid]="'remove-rule-' + index"
+                  (click)="removeRule(index)"
+                  aria-label="Remove rule"
+                >
+                  Remove
+                </button>
+              </div>
+            } @empty {
+              <div class="p-8 border-2 border-dashed border-slate-100 rounded-2xl text-center space-y-2">
+                <p class="text-slate-400 italic">No rules defined yet.</p>
+              </div>
+            }
           </div>
         </div>
 
@@ -117,18 +172,18 @@
     <div class="lg:col-span-1 space-y-6">
       <div class="bg-slate-900 rounded-2xl p-8 text-white shadow-xl sticky top-6">
         <h3 class="text-slate-400 font-medium mb-1">Estimated Monthly Cost</h3>
-        <div class="text-4xl font-bold mb-6">${{ estimatedCost }}</div>
+        <div class="text-4xl font-bold mb-6" data-testid="estimated-cost">${{ estimatedMonthlyCost() }}</div>
 
         <div class="space-y-4 text-sm text-slate-400">
           <div class="flex justify-between">
             <span>Base Cost</span>
-            <span class="text-white">$0</span>
+            <span class="text-white">${{ instanceMonthlyPrice() }}</span>
           </div>
           <div class="flex justify-between">
             <span>Scaling Multiplier</span>
-            <span class="text-white">x1.0</span>
+            <span class="text-white">x{{ baseNodeCount() }}</span>
           </div>
-          <div class="pt-4 border-t border-slate-800 text-xs italic">* This estimate is currently static.</div>
+          <div class="pt-4 border-t border-slate-800 text-xs italic">* This estimate updates as the form changes.</div>
         </div>
       </div>
 
@@ -145,7 +200,7 @@
           <div>
             <h4 class="font-bold mb-1">Architecture Note</h4>
             <p class="text-sm opacity-90">
-              The cost estimate and dynamic rules are intentionally left incomplete for the candidate to implement.
+              Estimated cost is based on the selected base node count. Scaling rules describe runtime adjustments.
             </p>
           </div>
         </div>
