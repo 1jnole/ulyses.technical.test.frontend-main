@@ -1,51 +1,59 @@
-import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Server } from '@dashboard/models/server.model';
-import { Metric } from '@dashboard/models/metric.model';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { ChangeDetectionStrategy, Component, TrackByFunction, inject, signal } from '@angular/core';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
+
+import { DashboardApiService } from '@dashboard/data-access/dashboard-api.service';
+import type { Metric } from '@dashboard/models/metric.model';
+
+import { createHeatmapGrid } from './models/heatmap-grid.mapper';
+import type { HeatmapGrid, HeatmapRow } from './models/heatmap-grid.model';
+
+type HeatmapGridLoadResult =
+  | { readonly status: 'ready'; readonly grid: HeatmapGrid }
+  | { readonly status: 'error' };
 
 @Component({
   selector: 'app-server-heatmap',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ScrollingModule],
   templateUrl: './server-heatmap.component.html',
-  styleUrl: './server-heatmap.component.scss'
+  styleUrl: './server-heatmap.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ServerHeatmapComponent implements OnInit {
-  private http = inject(HttpClient);
-  
-  servers: Server[] = [];
-  metrics: Metric[] = [];
-  gridData: { [serverId: string]: Metric[] } = {};
-  selectedCell: Metric | null = null;
+export class ServerHeatmapComponent {
+  private readonly dashboardApi = inject(DashboardApiService);
 
-  ngOnInit(): void {
-    this.http.get<Server[]>('http://localhost:3000/servers').subscribe(data => {
-      this.servers = data;
-      this.loadMetrics();
-    });
+  readonly heatmapGridResult$ = this.loadHeatmapGrid();
+
+  readonly selectedCell = signal<Metric | null>(null);
+
+  readonly trackHeatmapRow: TrackByFunction<HeatmapRow> = (_index, row) => row.server.id;
+
+  private loadHeatmapGrid(): Observable<HeatmapGridLoadResult> {
+    return forkJoin({
+      servers: this.dashboardApi.getServers(),
+      metrics: this.dashboardApi.getMetrics()
+    }).pipe(
+      map(({ servers, metrics }): HeatmapGridLoadResult => ({
+        status: 'ready',
+        grid: createHeatmapGrid(servers, metrics)
+      })),
+      catchError(() => of({ status: 'error' } satisfies HeatmapGridLoadResult))
+    );
   }
 
-  loadMetrics(): void {
-    this.http.get<Metric[]>('http://localhost:3000/metrics').subscribe(data => {
-      this.metrics = data;
-      this.mapMetricsToGrid();
-    });
-  }
-
-  mapMetricsToGrid(): void {
-    this.servers.forEach(server => {
-      this.gridData[server.id] = this.metrics
-        .filter(m => m.serverId === server.id)
-        .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-    });
+  syncHeatmapHeaderScroll(event: Event, heatmapHeader: HTMLElement): void {
+    if (event.target instanceof HTMLElement) {
+      heatmapHeader.scrollLeft = event.target.scrollLeft;
+    }
   }
 
   onCellClick(metric: Metric): void {
-    this.selectedCell = metric;
+    this.selectedCell.set(metric);
   }
 
   closeModal(): void {
-    this.selectedCell = null;
+    this.selectedCell.set(null);
   }
 }
