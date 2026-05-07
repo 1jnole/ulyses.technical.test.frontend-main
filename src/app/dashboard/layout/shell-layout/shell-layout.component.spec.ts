@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { queryAllByTestId } from '@testing-library/dom';
 
-import { queryAllByTestId, textOf } from '../../testing/dom-test-helpers';
-import { ShellLayoutComponent } from './shell-layout.component';
+import { ShellLayoutComponent } from '@dashboard/layout/shell-layout/shell-layout.component';
 
 describe('ShellLayoutComponent', () => {
   let component: ShellLayoutComponent;
@@ -27,7 +27,7 @@ describe('ShellLayoutComponent', () => {
   it('renders the dashboard navigation entries', () => {
     const navLinks = queryAllByTestId<HTMLAnchorElement>(host(), 'dashboard-nav-link');
 
-    expect(textOf(host())).toContain('UlysesSuite');
+    expect(host().textContent ?? '').toContain('UlysesSuite');
     expect(navLinks.map(link => link.textContent?.trim())).toEqual([
       'Heatmap Grid',
       'Auto-Scaling',

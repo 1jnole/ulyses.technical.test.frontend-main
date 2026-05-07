@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { getByTestId } from '@testing-library/dom';
 
-import { getByTestId } from '../../testing/dom-test-helpers';
-import { AutoScalingFormComponent } from './auto-scaling-form.component';
+import { AutoScalingFormComponent } from '@dashboard/features/auto-scaling/auto-scaling-form.component';
 
 describe('AutoScalingFormComponent', () => {
   let component: AutoScalingFormComponent;

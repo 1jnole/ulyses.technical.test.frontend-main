@@ -52,9 +52,8 @@ testem.log
 # Local agent and planning files
 /AGENTS.md
 /openspec/
+/docs
 
-# Local course-derived playbooks
-/docs/*-playbook.md
 
 # Browser/test tooling output
 /test-results

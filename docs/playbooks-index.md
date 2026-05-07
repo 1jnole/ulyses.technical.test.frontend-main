@@ -17,6 +17,7 @@ This file is the lightweight routing layer for the local course-derived playbook
 | Angular standalone components, templates, signals, forms, DI, services, RxJS interop, change detection, Angular performance | `docs/angular-coding-playbook.md` |
 | Feature architecture, front-end system design, data ownership, scalability, resilience, latency, complexity tradeoffs | `docs/frontend-system-design-playbook.md` |
 | Choosing unit vs integration vs e2e, CI gates, test pyramid, smoke coverage, quality strategy | `docs/testing-strategy-playbook.md` |
+| Jasmine/Karma specs for this repo: `describe`/`it`, matchers, TestBed, `fakeAsync`, `HttpTestingController`, ChromeHeadless, Angular CLI Karma builder | `docs/jasmine-karma-playbook.md` |
 | Angular component unit tests, TestBed, signal/component behavior tests, template interaction tests | `docs/angular-unit-component-testing-playbook.md` |
 | HTTP service tests, async state, caching, cancellation, retry/error paths, `HttpTestingController` | `docs/angular-http-async-cache-testing-playbook.md` |
 | Playwright smoke/e2e, web-first assertions, locators, route mocking, browser-level flows | `docs/playwright-smoke-e2e-playbook.md` |
