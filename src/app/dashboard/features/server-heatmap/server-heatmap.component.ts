@@ -9,9 +9,7 @@ import type { Metric } from '@dashboard/models/metric.model';
 import { createHeatmapGrid } from './models/heatmap-grid.mapper';
 import type { HeatmapGrid, HeatmapRow } from './models/heatmap-grid.model';
 
-type HeatmapGridLoadResult =
-  | { readonly status: 'ready'; readonly grid: HeatmapGrid }
-  | { readonly status: 'error' };
+type HeatmapGridLoadResult = { readonly status: 'ready'; readonly grid: HeatmapGrid } | { readonly status: 'error' };
 
 @Component({
   selector: 'app-server-heatmap',
@@ -19,7 +17,7 @@ type HeatmapGridLoadResult =
   imports: [CommonModule, ScrollingModule],
   templateUrl: './server-heatmap.component.html',
   styleUrl: './server-heatmap.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServerHeatmapComponent {
   private readonly dashboardApi = inject(DashboardApiService);
@@ -33,13 +31,15 @@ export class ServerHeatmapComponent {
   private loadHeatmapGrid(): Observable<HeatmapGridLoadResult> {
     return forkJoin({
       servers: this.dashboardApi.getServers(),
-      metrics: this.dashboardApi.getMetrics()
+      metrics: this.dashboardApi.getMetrics(),
     }).pipe(
-      map(({ servers, metrics }): HeatmapGridLoadResult => ({
-        status: 'ready',
-        grid: createHeatmapGrid(servers, metrics)
-      })),
-      catchError(() => of({ status: 'error' } satisfies HeatmapGridLoadResult))
+      map(
+        ({ servers, metrics }): HeatmapGridLoadResult => ({
+          status: 'ready',
+          grid: createHeatmapGrid(servers, metrics),
+        }),
+      ),
+      catchError(() => of({ status: 'error' } satisfies HeatmapGridLoadResult)),
     );
   }
 

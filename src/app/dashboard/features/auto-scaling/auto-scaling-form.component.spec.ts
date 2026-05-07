@@ -9,10 +9,9 @@ describe('AutoScalingFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AutoScalingFormComponent]
-    })
-    .compileComponents();
-    
+      imports: [AutoScalingFormComponent],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(AutoScalingFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

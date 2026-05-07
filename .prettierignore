@@ -1,0 +1,23 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+.angular
+coverage
+test-results
+playwright-report
+
+# Generated or heavy local data
+db.json
+*.d.ts
+
+# IDEs
+.idea
+.vscode
+
+# Logs
+*.log
+
+# Lock files
+package-lock.json

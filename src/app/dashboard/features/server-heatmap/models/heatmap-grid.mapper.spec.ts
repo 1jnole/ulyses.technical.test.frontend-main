@@ -6,7 +6,7 @@ import { createHeatmapGrid } from './heatmap-grid.mapper';
 describe('createHeatmapGrid', () => {
   const servers: readonly Server[] = [
     { id: 'server-a', hostname: 'api-01', region: 'eu-west-1', type: 'm5.large' },
-    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' }
+    { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' },
   ];
 
   const metrics: readonly Metric[] = [
@@ -16,7 +16,7 @@ describe('createHeatmapGrid', () => {
       timestamp: '2026-01-03T00:00:00.000Z',
       cpuUsage: 76,
       ramUsage: 61,
-      status: 'Warning'
+      status: 'Warning',
     },
     {
       id: 'metric-healthy',
@@ -24,7 +24,7 @@ describe('createHeatmapGrid', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 35,
       ramUsage: 44,
-      status: 'Healthy'
+      status: 'Healthy',
     },
     {
       id: 'metric-critical',
@@ -32,29 +32,23 @@ describe('createHeatmapGrid', () => {
       timestamp: '2026-01-01T00:00:00.000Z',
       cpuUsage: 93,
       ramUsage: 88,
-      status: 'Critical'
-    }
+      status: 'Critical',
+    },
   ];
 
   it('creates chronological date columns from unordered metrics', () => {
     const grid = createHeatmapGrid(servers, metrics);
 
-    expect(grid.columns.map(column => column.key)).toEqual(['2026-01-01', '2026-01-03']);
-    expect(grid.columns.map(column => column.label)).toEqual(['Jan 1', 'Jan 3']);
+    expect(grid.columns.map((column) => column.key)).toEqual(['2026-01-01', '2026-01-03']);
+    expect(grid.columns.map((column) => column.label)).toEqual(['Jan 1', 'Jan 3']);
   });
 
   it('creates one stable cell per server and date column', () => {
     const grid = createHeatmapGrid(servers, metrics);
 
-    expect(grid.rows.map(row => row.server.id)).toEqual(['server-a', 'server-b']);
-    expect(grid.rows[0].cells.map(cell => cell.key)).toEqual([
-      'server-a:2026-01-01',
-      'server-a:2026-01-03'
-    ]);
-    expect(grid.rows[1].cells.map(cell => cell.key)).toEqual([
-      'server-b:2026-01-01',
-      'server-b:2026-01-03'
-    ]);
+    expect(grid.rows.map((row) => row.server.id)).toEqual(['server-a', 'server-b']);
+    expect(grid.rows[0].cells.map((cell) => cell.key)).toEqual(['server-a:2026-01-01', 'server-a:2026-01-03']);
+    expect(grid.rows[1].cells.map((cell) => cell.key)).toEqual(['server-b:2026-01-01', 'server-b:2026-01-03']);
   });
 
   it('keeps missing server and date combinations as neutral cells', () => {
@@ -89,7 +83,7 @@ describe('createHeatmapGrid', () => {
         timestamp: '2026-01-01T18:00:00.000Z',
         cpuUsage: 82,
         ramUsage: 74,
-        status: 'Warning'
+        status: 'Warning',
       },
       {
         id: 'metric-older',
@@ -97,8 +91,8 @@ describe('createHeatmapGrid', () => {
         timestamp: '2026-01-01T08:00:00.000Z',
         cpuUsage: 35,
         ramUsage: 44,
-        status: 'Healthy'
-      }
+        status: 'Healthy',
+      },
     ];
 
     const grid = createHeatmapGrid([servers[0]], duplicateMetrics);

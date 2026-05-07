@@ -17,20 +17,20 @@ The important distinction is this:
 
 Measured in the browser with `30000` metrics:
 
-| Option | Result |
-| --- | ---: |
-| Old row-by-row search | about `150 ms` |
-| Current grouped lookup | about `7 ms` |
+| Option                 |         Result |
+| ---------------------- | -------------: |
+| Old row-by-row search  | about `150 ms` |
+| Current grouped lookup |   about `7 ms` |
 
 ## Alternatives Considered
 
-| Option | Decision | Reason |
-| --- | --- | --- |
-| Keep the old row-by-row search | Rejected | It repeats the same scan for every server. |
-| Flat map with one string key per cell | Rejected | It works, but the code is less natural for a 2D heatmap. |
-| Nested lookup by server and day | Chosen | It matches the grid shape and was the fastest measured option. |
-| Full column virtualization | Rejected for now | `60` days is manageable and this would complicate the sticky header/first column. |
-| Facade or state library | Rejected | The feature only needs local preparation of one API result. |
+| Option                                | Decision         | Reason                                                                            |
+| ------------------------------------- | ---------------- | --------------------------------------------------------------------------------- |
+| Keep the old row-by-row search        | Rejected         | It repeats the same scan for every server.                                        |
+| Flat map with one string key per cell | Rejected         | It works, but the code is less natural for a 2D heatmap.                          |
+| Nested lookup by server and day       | Chosen           | It matches the grid shape and was the fastest measured option.                    |
+| Full column virtualization            | Rejected for now | `60` days is manageable and this would complicate the sticky header/first column. |
+| Facade or state library               | Rejected         | The feature only needs local preparation of one API result.                       |
 
 ## Mistakes Corrected
 
@@ -72,14 +72,14 @@ server-b
 
 ## Mapper Reading Guide
 
-| Function | Purpose |
-| --- | --- |
-| `createHeatmapGrid` | Entry point. Coordinates the full transformation. |
-| `createChronologicalColumnsFromMetrics` | Creates the day columns and sorts only those day keys. |
-| `indexMetricsByServerAndDay` | Builds the `server -> day -> metric` lookup. |
-| `keepLatestMetricForDay` | If two metrics exist for the same server/day, keeps the latest one. |
-| `createHeatmapRows` | Creates one row per server. |
-| `createHeatmapCell` | Reads one metric from the lookup and creates one render-ready cell. |
+| Function                                | Purpose                                                             |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `createHeatmapGrid`                     | Entry point. Coordinates the full transformation.                   |
+| `createChronologicalColumnsFromMetrics` | Creates the day columns and sorts only those day keys.              |
+| `indexMetricsByServerAndDay`            | Builds the `server -> day -> metric` lookup.                        |
+| `keepLatestMetricForDay`                | If two metrics exist for the same server/day, keeps the latest one. |
+| `createHeatmapRows`                     | Creates one row per server.                                         |
+| `createHeatmapCell`                     | Reads one metric from the lookup and creates one render-ready cell. |
 
 ## Browser Check
 

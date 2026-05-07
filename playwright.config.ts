@@ -13,19 +13,19 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   workers: isCI ? 1 : undefined,
   expect: {
-    timeout: 10_000
+    timeout: 10_000,
   },
   reporter: [['list']],
   use: {
     baseURL,
     ...(channel ? { channel } : {}),
     screenshot: 'only-on-failure',
-    trace: isCI ? 'on-first-retry' : 'retain-on-failure'
+    trace: isCI ? 'on-first-retry' : 'retain-on-failure',
   },
   webServer: {
     command: `npm start -- --host ${host} --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env['CI'],
-    timeout: 120_000
-  }
+    timeout: 120_000,
+  },
 });

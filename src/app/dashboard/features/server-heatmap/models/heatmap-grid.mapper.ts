@@ -6,7 +6,7 @@ import type { HeatmapCell, HeatmapColumn, HeatmapGrid, HeatmapRow } from './heat
 const dayLabelFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
-  timeZone: 'UTC'
+  timeZone: 'UTC',
 });
 
 /**
@@ -15,16 +15,13 @@ const dayLabelFormatter = new Intl.DateTimeFormat('en-US', {
  * Metrics are indexed by server id and day before cells are created, so each
  * server/day lookup is a Map read instead of a scan over the full metrics list.
  */
-export function createHeatmapGrid(
-  servers: readonly Server[],
-  metrics: readonly Metric[]
-): HeatmapGrid {
+export function createHeatmapGrid(servers: readonly Server[], metrics: readonly Metric[]): HeatmapGrid {
   const columns = createChronologicalColumnsFromMetrics(metrics);
   const metricsByServerAndDay = indexMetricsByServerAndDay(metrics);
 
   return {
     columns,
-    rows: createHeatmapRows(servers, columns, metricsByServerAndDay)
+    rows: createHeatmapRows(servers, columns, metricsByServerAndDay),
   };
 }
 
@@ -36,12 +33,11 @@ function createChronologicalColumnsFromMetrics(metrics: readonly Metric[]): read
   }
 
   // Sort only the unique day keys used by the header; metric inputs stay untouched.
-  const sortedDateKeys = Array.from(dateKeys)
-    .sort((firstDateKey, secondDateKey) => firstDateKey.localeCompare(secondDateKey));
+  const sortedDateKeys = Array.from(dateKeys).sort((firstDateKey, secondDateKey) => firstDateKey.localeCompare(secondDateKey));
 
-  return sortedDateKeys.map(dateKey => ({
+  return sortedDateKeys.map((dateKey) => ({
     key: dateKey,
-    label: dayLabelFormatter.format(new Date(`${dateKey}T00:00:00.000Z`))
+    label: dayLabelFormatter.format(new Date(`${dateKey}T00:00:00.000Z`)),
   }));
 }
 
@@ -73,11 +69,7 @@ function indexMetricsByServerAndDay(metrics: readonly Metric[]): ReadonlyMap<str
  * One server can theoretically receive more than one metric for the same day.
  * The cell keeps the latest timestamp so the visible state is deterministic.
  */
-function keepLatestMetricForDay(
-  metricsByDay: Map<string, Metric>,
-  dateKey: string,
-  metric: Metric
-): void {
+function keepLatestMetricForDay(metricsByDay: Map<string, Metric>, dateKey: string, metric: Metric): void {
   const currentMetric = metricsByDay.get(dateKey);
 
   if (currentMetric === undefined || metric.timestamp > currentMetric.timestamp) {
@@ -88,18 +80,18 @@ function keepLatestMetricForDay(
 function createHeatmapRows(
   servers: readonly Server[],
   columns: readonly HeatmapColumn[],
-  metricsByServerAndDay: ReadonlyMap<string, ReadonlyMap<string, Metric>>
+  metricsByServerAndDay: ReadonlyMap<string, ReadonlyMap<string, Metric>>,
 ): readonly HeatmapRow[] {
-  return servers.map(server => ({
+  return servers.map((server) => ({
     server,
-    cells: columns.map(column => createHeatmapCell(server, column, metricsByServerAndDay))
+    cells: columns.map((column) => createHeatmapCell(server, column, metricsByServerAndDay)),
   }));
 }
 
 function createHeatmapCell(
   server: Server,
   column: HeatmapColumn,
-  metricsByServerAndDay: ReadonlyMap<string, ReadonlyMap<string, Metric>>
+  metricsByServerAndDay: ReadonlyMap<string, ReadonlyMap<string, Metric>>,
 ): HeatmapCell {
   const cellKey = createHeatmapCellKey(server.id, column.key);
   const metric = metricsByServerAndDay.get(server.id)?.get(column.key) ?? null;
@@ -107,7 +99,7 @@ function createHeatmapCell(
   return {
     key: cellKey,
     title: metric?.timestamp ?? `${server.hostname} - ${column.label}`,
-    metric
+    metric,
   };
 }
 

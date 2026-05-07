@@ -6,14 +6,14 @@ import { Metric } from '@dashboard/models/metric.model';
 import { Server } from '@dashboard/models/server.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DashboardApiService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = 'http://localhost:3000';
-  private readonly serversRequest$ = this.http.get<readonly Server[]>(`${this.apiBaseUrl}/servers`).pipe(
-    shareReplay({ bufferSize: 1, refCount: false })
-  );
+  private readonly serversRequest$ = this.http
+    .get<readonly Server[]>(`${this.apiBaseUrl}/servers`)
+    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
   getServers(): Observable<readonly Server[]> {
     return this.serversRequest$;

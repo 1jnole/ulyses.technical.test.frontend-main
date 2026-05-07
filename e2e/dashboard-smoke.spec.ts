@@ -2,7 +2,7 @@ import { expect, Page, test } from '@playwright/test';
 
 const servers = [
   { id: 'server-a', hostname: 'api-01', region: 'eu-west-1', type: 'm5.large' },
-  { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' }
+  { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' },
 ];
 
 const metrics = [
@@ -12,7 +12,7 @@ const metrics = [
     timestamp: '2026-01-02T00:00:00.000Z',
     cpuUsage: 76,
     ramUsage: 61,
-    status: 'Warning'
+    status: 'Warning',
   },
   {
     id: 'metric-healthy',
@@ -20,7 +20,7 @@ const metrics = [
     timestamp: '2026-01-01T00:00:00.000Z',
     cpuUsage: 35,
     ramUsage: 44,
-    status: 'Healthy'
+    status: 'Healthy',
   },
   {
     id: 'metric-critical',
@@ -28,8 +28,8 @@ const metrics = [
     timestamp: '2026-01-01T00:00:00.000Z',
     cpuUsage: 93,
     ramUsage: 88,
-    status: 'Critical'
-  }
+    status: 'Critical',
+  },
 ];
 
 test.describe('Dashboard smoke', () => {
@@ -99,22 +99,20 @@ test.describe('Dashboard smoke', () => {
 async function mockDashboardApi(page: Page, selectedMetricsResponse: Promise<void>): Promise<string[]> {
   const unexpectedApiRequests: string[] = [];
 
-  await page.route('http://localhost:3000/**', async route => {
+  await page.route('http://localhost:3000/**', async (route) => {
     const url = new URL(route.request().url());
 
     if (url.pathname === '/servers') {
       await route.fulfill({
         json: servers,
-        headers: { 'access-control-allow-origin': '*' }
+        headers: { 'access-control-allow-origin': '*' },
       });
       return;
     }
 
     if (url.pathname === '/metrics') {
       const selectedServerId = url.searchParams.get('serverId');
-      const body = selectedServerId
-        ? metrics.filter(metric => metric.serverId === selectedServerId)
-        : metrics;
+      const body = selectedServerId ? metrics.filter((metric) => metric.serverId === selectedServerId) : metrics;
 
       if (selectedServerId) {
         await selectedMetricsResponse;
@@ -122,7 +120,7 @@ async function mockDashboardApi(page: Page, selectedMetricsResponse: Promise<voi
 
       await route.fulfill({
         json: body,
-        headers: { 'access-control-allow-origin': '*' }
+        headers: { 'access-control-allow-origin': '*' },
       });
       return;
     }
@@ -136,7 +134,7 @@ async function mockDashboardApi(page: Page, selectedMetricsResponse: Promise<voi
 
 function createDeferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>(innerResolve => {
+  const promise = new Promise<T>((innerResolve) => {
     resolve = innerResolve;
   });
 
@@ -146,11 +144,11 @@ function createDeferred<T>(): { promise: Promise<T>; resolve: (value: T) => void
 function captureBrowserErrors(page: Page): string[] {
   const errors: string[] = [];
 
-  page.on('pageerror', error => {
+  page.on('pageerror', (error) => {
     errors.push(error.message);
   });
 
-  page.on('console', message => {
+  page.on('console', (message) => {
     if (message.type() === 'error') {
       errors.push(message.text());
     }
@@ -159,10 +157,7 @@ function captureBrowserErrors(page: Page): string[] {
   return errors;
 }
 
-async function expectHeatmapDetail(
-  page: Page,
-  expected: { status: string; cpu: string; ram: string }
-): Promise<void> {
+async function expectHeatmapDetail(page: Page, expected: { status: string; cpu: string; ram: string }): Promise<void> {
   await openHeatmapDetailWithStatus(page, expected.status);
   await expect(page.getByText(expected.cpu)).toBeVisible();
   await expect(page.getByText(expected.ram)).toBeVisible();

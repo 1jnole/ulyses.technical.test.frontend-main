@@ -15,5 +15,5 @@ export interface ScalingPolicy {
 export const INSTANCE_PRICES: Record<string, number> = {
   't3.medium': 50,
   'm5.large': 120,
-  'c6g.xlarge': 200
+  'c6g.xlarge': 200,
 };
