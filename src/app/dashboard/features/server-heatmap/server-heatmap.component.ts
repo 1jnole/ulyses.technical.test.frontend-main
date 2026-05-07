@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, TrackByFunction, inject, signal } from '@angular/core';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
@@ -13,8 +13,7 @@ type HeatmapGridLoadResult = { readonly status: 'ready'; readonly grid: HeatmapG
 
 @Component({
   selector: 'app-server-heatmap',
-  standalone: true,
-  imports: [CommonModule, ScrollingModule],
+  imports: [AsyncPipe, DatePipe, ScrollingModule],
   templateUrl: './server-heatmap.component.html',
   styleUrl: './server-heatmap.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

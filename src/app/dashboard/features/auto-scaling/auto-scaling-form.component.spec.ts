@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { getAllByTestId, getByTestId } from '@testing-library/dom';
 
 import { AutoScalingFormComponent } from '@dashboard/features/auto-scaling/auto-scaling-form.component';
-import { INSTANCE_PRICES, ScalingPolicy } from '@dashboard/models/scaling-policy.model';
+import { INSTANCE_PRICES } from '@dashboard/models/scaling-policy.model';
+import type { BaseInstanceType } from '@dashboard/models/scaling-policy.model';
 
-const EXPECTED_INSTANCE_TYPES: ScalingPolicy['baseInstanceType'][] = ['t3.medium', 'm5.large', 'c6g.xlarge'];
+const EXPECTED_INSTANCE_TYPES: BaseInstanceType[] = ['t3.medium', 'm5.large', 'c6g.xlarge'];
 
 describe('AutoScalingFormComponent', () => {
   let component: AutoScalingFormComponent;

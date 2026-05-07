@@ -7,11 +7,7 @@
   <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-8">
     @if (serverListResult$ | async; as serverList) {
       @if (serverList.kind === 'loading') {
-        <div
-          class="flex flex-col items-center justify-center py-20 space-y-4"
-          role="status"
-          data-testid="server-list-loading"
-        >
+        <div class="flex flex-col items-center justify-center py-20 space-y-4" role="status" data-testid="server-list-loading">
           <div class="w-12 h-12 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
           <p class="text-slate-400 font-medium animate-pulse">Loading servers...</p>
         </div>
@@ -43,9 +39,7 @@
           }
 
           @if (serverList.kind === 'error') {
-            <p id="server-list-error" class="mt-2 text-sm text-rose-600" data-testid="server-list-error">
-              Unable to load the server list.
-            </p>
+            <p id="server-list-error" class="mt-2 text-sm text-rose-600" data-testid="server-list-error">Unable to load the server list.</p>
           }
         </div>
 
@@ -58,10 +52,7 @@
               </div>
             }
             @case ('error') {
-              <div
-                class="py-20 text-center border-2 border-dashed border-rose-100 rounded-2xl bg-rose-50"
-                data-testid="metrics-error"
-              >
+              <div class="py-20 text-center border-2 border-dashed border-rose-100 rounded-2xl bg-rose-50" data-testid="metrics-error">
                 <p class="text-rose-700 font-medium">{{ state.message }}</p>
                 <p class="text-rose-500 text-sm mt-2">Choose another server to continue.</p>
               </div>
@@ -94,12 +85,8 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                           {{ metric.timestamp | date: 'short' }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">
-                          {{ metric.cpuUsage }}%
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">
-                          {{ metric.ramUsage }}%
-                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.cpuUsage }}%</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-slate-800">{{ metric.ramUsage }}%</td>
                         <td class="px-6 py-4 whitespace-nowrap">
                           <span
                             class="px-2 py-1 text-[10px] font-bold rounded-full uppercase"
@@ -119,18 +106,12 @@
               </div>
             }
             @case ('empty') {
-              <div
-                class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl"
-                data-testid="metrics-empty-state"
-              >
+              <div class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl" data-testid="metrics-empty-state">
                 <p class="text-slate-400">No metrics available for the selected server.</p>
               </div>
             }
             @case ('idle') {
-              <div
-                class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl"
-                data-testid="metrics-empty-state"
-              >
+              <div class="py-20 text-center border-2 border-dashed border-slate-100 rounded-2xl" data-testid="metrics-empty-state">
                 <p class="text-slate-400">No data to display. Please select a server above.</p>
               </div>
             }

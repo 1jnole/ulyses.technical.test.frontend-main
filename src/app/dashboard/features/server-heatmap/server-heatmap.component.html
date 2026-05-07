@@ -18,10 +18,7 @@
             No heatmap data available.
           </div>
         } @else {
-          <div
-            class="flex min-h-0 flex-col overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm"
-            style="height: 70vh"
-          >
+          <div class="flex min-h-0 flex-col overflow-hidden border border-slate-200 rounded-lg bg-white shadow-sm" style="height: 70vh">
             <div #heatmapHeader class="flex-none overflow-hidden bg-slate-50">
               <table class="w-max min-w-full table-fixed divide-y divide-slate-200 border-collapse">
                 <thead class="bg-slate-50 sticky top-0 z-10">
@@ -51,15 +48,9 @@
               (scroll)="syncHeatmapHeaderScroll($event, heatmapHeader)"
               data-testid="heatmap-virtual-scroll"
             >
-              <table
-                class="w-max min-w-full table-fixed divide-y divide-slate-200 border-collapse"
-                data-testid="heatmap-grid"
-              >
+              <table class="w-max min-w-full table-fixed divide-y divide-slate-200 border-collapse" data-testid="heatmap-grid">
                 <tbody class="bg-white divide-y divide-slate-200">
-                  <tr
-                    *cdkVirtualFor="let row of heatmapGrid.rows; trackBy: trackHeatmapRow"
-                    data-testid="heatmap-server-row"
-                  >
+                  <tr *cdkVirtualFor="let row of heatmapGrid.rows; trackBy: trackHeatmapRow" data-testid="heatmap-server-row">
                     <td
                       class="w-36 px-3 py-2 whitespace-nowrap text-xs font-semibold text-slate-700 sticky left-0 bg-white border-r border-slate-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] z-10"
                     >
@@ -75,19 +66,13 @@
                         >
                           <div
                             class="w-8 h-8 mx-auto"
-                            [ngClass]="{
-                              'bg-emerald-500': metric.status === 'Healthy',
-                              'bg-amber-400': metric.status === 'Warning',
-                              'bg-rose-500': metric.status === 'Critical',
-                            }"
+                            [class.bg-emerald-500]="metric.status === 'Healthy'"
+                            [class.bg-amber-400]="metric.status === 'Warning'"
+                            [class.bg-rose-500]="metric.status === 'Critical'"
                           ></div>
                         </td>
                       } @else {
-                        <td
-                          class="w-8 p-0 border-r border-slate-100 relative"
-                          [title]="cell.title"
-                          data-testid="heatmap-empty-cell"
-                        >
+                        <td class="w-8 p-0 border-r border-slate-100 relative" [title]="cell.title" data-testid="heatmap-empty-cell">
                           <div class="w-8 h-8 mx-auto bg-slate-100"></div>
                         </td>
                       }
@@ -125,11 +110,9 @@
             <span class="text-slate-500">Status</span>
             <span
               class="font-semibold"
-              [ngClass]="{
-                'text-emerald-600': selectedCell.status === 'Healthy',
-                'text-amber-600': selectedCell.status === 'Warning',
-                'text-rose-600': selectedCell.status === 'Critical',
-              }"
+              [class.text-emerald-600]="selectedCell.status === 'Healthy'"
+              [class.text-amber-600]="selectedCell.status === 'Warning'"
+              [class.text-rose-600]="selectedCell.status === 'Critical'"
               >{{ selectedCell.status }}</span
             >
           </div>

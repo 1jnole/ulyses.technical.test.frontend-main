@@ -1,8 +1,10 @@
 import type { Metric } from '@dashboard/models/metric.model';
 import type { Server } from '@dashboard/models/server.model';
 
+export type ServerListLoadKind = 'loading' | 'success' | 'error';
+
 export interface ServerListLoadResult {
-  readonly kind: 'loading' | 'success' | 'error';
+  readonly kind: ServerListLoadKind;
   readonly servers: readonly Server[];
 }
 

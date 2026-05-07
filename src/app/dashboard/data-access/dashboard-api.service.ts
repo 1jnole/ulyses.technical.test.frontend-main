@@ -2,8 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 
-import { Metric } from '@dashboard/models/metric.model';
-import { Server } from '@dashboard/models/server.model';
+import type { Metric } from '@dashboard/models/metric.model';
+import type { Server } from '@dashboard/models/server.model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,7 @@ import { Server } from '@dashboard/models/server.model';
 export class DashboardApiService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = 'http://localhost:3000';
-  private readonly serversRequest$ = this.http
+  private readonly serversRequest$: Observable<readonly Server[]> = this.http
     .get<readonly Server[]>(`${this.apiBaseUrl}/servers`)
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 

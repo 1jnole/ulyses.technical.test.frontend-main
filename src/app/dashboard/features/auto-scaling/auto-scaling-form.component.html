@@ -6,17 +6,11 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     <div class="lg:col-span-2">
-      <form
-        [formGroup]="policyForm"
-        (ngSubmit)="onSubmit()"
-        class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6"
-      >
+      <form [formGroup]="policyForm" (ngSubmit)="onSubmit()" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 space-y-6">
         <!-- Base Config -->
         <div class="space-y-4">
           <h2 class="text-lg font-semibold text-slate-700 flex items-center gap-2">
-            <span class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 text-sm"
-              >1</span
-            >
+            <span class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 text-sm">1</span>
             Base Configuration
           </h2>
 
@@ -65,9 +59,7 @@
         <div class="space-y-4">
           <div class="flex justify-between items-center">
             <h2 class="text-lg font-semibold text-slate-700 flex items-center gap-2">
-              <span class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 text-sm"
-                >2</span
-              >
+              <span class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500 text-sm">2</span>
               Dynamic Scaling Rules
             </h2>
             <button
@@ -77,12 +69,7 @@
               (click)="addRule()"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                ></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
               </svg>
               Add Rule
             </button>
@@ -97,10 +84,7 @@
               >
                 <div class="space-y-1">
                   <label class="text-sm font-medium text-slate-600">Metric</label>
-                  <select
-                    formControlName="metric"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
-                  >
+                  <select formControlName="metric" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none">
                     @for (metric of metricOptions; track metric) {
                       <option [value]="metric">{{ metric }}</option>
                     }
@@ -109,10 +93,7 @@
 
                 <div class="space-y-1">
                   <label class="text-sm font-medium text-slate-600">When</label>
-                  <select
-                    formControlName="operator"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
-                  >
+                  <select formControlName="operator" class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none">
                     @for (operator of operatorOptions; track operator) {
                       <option [value]="operator">{{ operator }}</option>
                     }
