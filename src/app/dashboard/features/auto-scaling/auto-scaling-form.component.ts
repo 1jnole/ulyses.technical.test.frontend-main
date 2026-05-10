@@ -30,6 +30,7 @@ export class AutoScalingFormComponent {
   });
 
   protected readonly baseNodeCount = computed(() => this.baseNodes());
+
   protected readonly instanceMonthlyPrice = computed(() => INSTANCE_PRICES[this.selectedInstanceType()]);
 
   protected readonly estimatedMonthlyCost = computed(() => this.instanceMonthlyPrice() * this.baseNodeCount());
@@ -68,18 +69,18 @@ export class AutoScalingFormComponent {
     });
   }
 
-  private createRuleForm(rule?: ScalingRule): ScalingRuleForm {
+  private createRuleForm(): ScalingRuleForm {
     return new FormGroup({
-      metric: new FormControl<ScalingRule['metric'] | null>(rule?.metric ?? null, {
+      metric: new FormControl<ScalingRule['metric'] | null>(null, {
         validators: [Validators.required],
       }),
-      operator: new FormControl<ScalingRule['operator'] | null>(rule?.operator ?? null, {
+      operator: new FormControl<ScalingRule['operator'] | null>(null, {
         validators: [Validators.required],
       }),
-      threshold: new FormControl<number | null>(rule?.threshold ?? null, {
-        validators: [Validators.required, Validators.min(0), Validators.max(100)],
+      threshold: new FormControl<number | null>(null, {
+        validators: [Validators.required],
       }),
-      adjustment: new FormControl<number | null>(rule?.adjustment ?? null, {
+      adjustment: new FormControl<number | null>(null, {
         validators: [Validators.required],
       }),
     });
@@ -92,25 +93,7 @@ export class AutoScalingFormComponent {
       policyName: formValue.policyName,
       baseInstanceType: formValue.baseInstanceType,
       baseNodes: formValue.baseNodes,
-      rules: formValue.rules.map((rule) => this.createScalingRule(rule)),
-    };
-  }
-
-  private createScalingRule(rule: {
-    metric: ScalingRule['metric'] | null;
-    operator: ScalingRule['operator'] | null;
-    threshold: number | null;
-    adjustment: number | null;
-  }): ScalingRule {
-    if (rule.metric === null || rule.operator === null || rule.threshold === null || rule.adjustment === null) {
-      throw new Error('Cannot create a ScalingPolicy from an invalid rule.');
-    }
-
-    return {
-      metric: rule.metric,
-      operator: rule.operator,
-      threshold: rule.threshold,
-      adjustment: rule.adjustment,
+      rules: formValue.rules as ScalingRule[],
     };
   }
 }

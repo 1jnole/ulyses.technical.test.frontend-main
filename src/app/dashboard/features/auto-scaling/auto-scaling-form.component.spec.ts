@@ -92,7 +92,7 @@ describe('AutoScalingFormComponent', () => {
     expect(host().textContent).toContain('No rules defined yet.');
   });
 
-  it('keeps scaling rule thresholds within the metric percentage range', () => {
+  it('does not add unrequested percentage bounds to scaling rule thresholds', () => {
     const policyNameInput = getByTestId<HTMLInputElement>(host(), 'policy-name-input');
     const submitButton = () => getByTestId<HTMLButtonElement>(host(), 'create-policy-submit');
 
@@ -115,14 +115,9 @@ describe('AutoScalingFormComponent', () => {
     thresholdInput.value = '-1';
     thresholdInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(submitButton().disabled).toBeTrue();
+    expect(submitButton().disabled).toBeFalse();
 
     thresholdInput.value = '101';
-    thresholdInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    expect(submitButton().disabled).toBeTrue();
-
-    thresholdInput.value = '100';
     thresholdInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     expect(submitButton().disabled).toBeFalse();

@@ -3,11 +3,11 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 
 import type { Metric } from '@dashboard/models/metric.model';
 
-const statusClassesByStatus = new Map<Metric['status'], string>([
-  ['Healthy', 'font-semibold text-emerald-600'],
-  ['Warning', 'font-semibold text-amber-600'],
-  ['Critical', 'font-semibold text-rose-600'],
-]);
+const statusClassesByStatus = {
+  ['Healthy']: 'font-semibold text-emerald-600',
+  ['Warning']: 'font-semibold text-amber-600',
+  ['Critical']: 'font-semibold text-rose-600',
+} satisfies Record<Metric['status'], string>;
 
 @Component({
   selector: 'app-server-heatmap-detail',
@@ -20,19 +20,9 @@ export class ServerHeatmapDetailComponent {
   readonly metric = input.required<Metric>();
   readonly closed = output<void>();
 
-  protected readonly statusClasses = computed(() => getStatusClasses(this.metric().status));
+  protected readonly statusClasses = computed(() => statusClassesByStatus[this.metric().status]);
 
   protected close(): void {
     this.closed.emit();
   }
-}
-
-function getStatusClasses(status: Metric['status']): string {
-  const statusClasses = statusClassesByStatus.get(status);
-
-  if (statusClasses === undefined) {
-    throw new Error(`Unknown server status: ${status}`);
-  }
-
-  return statusClasses;
 }

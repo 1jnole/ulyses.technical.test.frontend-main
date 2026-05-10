@@ -7,6 +7,8 @@ dist
 coverage
 test-results
 playwright-report
+.karma
+out-tsc
 
 # Generated or heavy local data
 db.json
