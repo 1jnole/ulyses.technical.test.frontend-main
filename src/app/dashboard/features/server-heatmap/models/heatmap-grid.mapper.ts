@@ -52,7 +52,7 @@ function createColumns(dateKeys: ReadonlySet<string>): readonly HeatmapColumn[] 
  *
  * Lookup shape:
  *
- * server id -> day key -> latest metric for that server/day
+ * server id -> day key -> metric
  *
  * The Map is mutable only while this function builds the index. It is returned
  * as readonly because the rest of the heatmap should only read prepared data.
@@ -73,25 +73,13 @@ function indexMetrics(metrics: readonly Metric[]): HeatmapIndex {
       metricLookup.set(metric.serverId, metricsByDay);
     }
 
-    keepLatestMetricForDay(metricsByDay, dateKey, metric);
+    metricsByDay.set(dateKey, metric);
   }
 
   return {
     dateKeys,
     metricLookup,
   };
-}
-
-/**
- * One server can theoretically receive more than one metric for the same day.
- * The cell keeps the latest timestamp so the visible state is deterministic.
- */
-function keepLatestMetricForDay(metricsByDay: Map<string, Metric>, dateKey: string, metric: Metric): void {
-  const existingMetric = metricsByDay.get(dateKey);
-
-  if (existingMetric === undefined || metric.timestamp > existingMetric.timestamp) {
-    metricsByDay.set(dateKey, metric);
-  }
 }
 
 /**

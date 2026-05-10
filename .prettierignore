@@ -12,6 +12,9 @@ playwright-report
 db.json
 *.d.ts
 
+# Provided exercise input
+seed.js
+
 # IDEs
 .idea
 .vscode

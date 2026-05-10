@@ -6,6 +6,7 @@ import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { DashboardApiService } from '@dashboard/data-access/dashboard-api.service';
 import type { Metric } from '@dashboard/models/metric.model';
 
+import { ServerHeatmapDetailComponent } from './server-heatmap-detail/server-heatmap-detail.component';
 import { createHeatmapGrid } from './models/heatmap-grid.mapper';
 import type { HeatmapGrid, HeatmapRow } from './models/heatmap-grid.model';
 
@@ -13,7 +14,7 @@ type HeatmapGridLoadResult = { readonly status: 'ready'; readonly grid: HeatmapG
 
 @Component({
   selector: 'app-server-heatmap',
-  imports: [AsyncPipe, DatePipe, ScrollingModule],
+  imports: [AsyncPipe, DatePipe, ScrollingModule, ServerHeatmapDetailComponent],
   templateUrl: './server-heatmap.component.html',
   styleUrl: './server-heatmap.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,11 +22,25 @@ type HeatmapGridLoadResult = { readonly status: 'ready'; readonly grid: HeatmapG
 export class ServerHeatmapComponent {
   private readonly dashboardApi = inject(DashboardApiService);
 
-  readonly heatmapGridResult$ = this.loadHeatmapGrid();
+  protected readonly heatmapGridResult$ = this.loadHeatmapGrid();
 
-  readonly selectedCell = signal<Metric | null>(null);
+  protected readonly selectedCell = signal<Metric | null>(null);
 
-  readonly trackHeatmapRow: TrackByFunction<HeatmapRow> = (_index, row) => row.server.id;
+  protected readonly trackHeatmapRow: TrackByFunction<HeatmapRow> = (_index, row) => row.server.id;
+
+  protected syncHeatmapHeaderScroll(event: Event, heatmapHeader: HTMLElement): void {
+    if (event.target instanceof HTMLElement) {
+      heatmapHeader.scrollLeft = event.target.scrollLeft;
+    }
+  }
+
+  protected onCellClick(metric: Metric): void {
+    this.selectedCell.set(metric);
+  }
+
+  protected closeModal(): void {
+    this.selectedCell.set(null);
+  }
 
   private loadHeatmapGrid(): Observable<HeatmapGridLoadResult> {
     return forkJoin({
@@ -40,19 +55,5 @@ export class ServerHeatmapComponent {
       ),
       catchError(() => of({ status: 'error' } satisfies HeatmapGridLoadResult)),
     );
-  }
-
-  syncHeatmapHeaderScroll(event: Event, heatmapHeader: HTMLElement): void {
-    if (event.target instanceof HTMLElement) {
-      heatmapHeader.scrollLeft = event.target.scrollLeft;
-    }
-  }
-
-  onCellClick(metric: Metric): void {
-    this.selectedCell.set(metric);
-  }
-
-  closeModal(): void {
-    this.selectedCell.set(null);
   }
 }
