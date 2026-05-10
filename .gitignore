@@ -55,6 +55,7 @@ testem.log
 /docs/*
 !/docs/TECHNICAL_DELIVERY.md
 !/docs/ARCHITECTURE.md
+!/docs/TESTING_AUDIT.md
 
 
 # Browser/test tooling output
