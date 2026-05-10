@@ -36,16 +36,10 @@ describe('AutoScalingFormComponent', () => {
   });
 
   it('initializes a ScalingPolicy-shaped form', () => {
-    expect(component.policyForm.controls.policyName).toBeTruthy();
-    expect(component.policyForm.controls.baseInstanceType).toBeTruthy();
-    expect(component.policyForm.controls.baseNodes).toBeTruthy();
-    expect(component.policyForm.controls.rules).toBeTruthy();
-    expect(component.policyForm.getRawValue()).toEqual({
-      policyName: '',
-      baseInstanceType: 't3.medium',
-      baseNodes: 1,
-      rules: [],
-    });
+    expect(getByTestId<HTMLInputElement>(host(), 'policy-name-input').value).toBe('');
+    expect(getByTestId<HTMLSelectElement>(host(), 'instance-type-select').value).toBe('t3.medium');
+    expect(getByTestId<HTMLInputElement>(host(), 'base-nodes-input').value).toBe('1');
+    expect(host().textContent).toContain('No rules defined yet.');
   });
 
   it('starts invalid until a policy name is provided, then enables submission', () => {
@@ -69,33 +63,69 @@ describe('AutoScalingFormComponent', () => {
     expect(getByTestId(host(), 'base-nodes-input')).not.toBeNull();
   });
 
-  it('adds and removes dynamic scaling rules through the FormArray', () => {
+  it('adds and removes blank dynamic scaling rules through the FormArray', () => {
+    const policyNameInput = getByTestId<HTMLInputElement>(host(), 'policy-name-input');
+    const submitButton = () => getByTestId<HTMLButtonElement>(host(), 'create-policy-submit');
+
+    policyNameInput.value = 'Production Web Tier';
+    policyNameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(submitButton().disabled).toBeFalse();
+
     getByTestId<HTMLButtonElement>(host(), 'add-rule-button').click();
     fixture.detectChanges();
 
     expect(getAllByTestId(host(), 'scaling-rule').length).toBe(1);
-    expect(component.policyForm.getRawValue().rules).toEqual([{ metric: 'CPU', operator: '>', threshold: 80, adjustment: 1 }]);
+    expect(getByTestId<HTMLSelectElement>(host(), 'rule-metric-select').selectedOptions[0].textContent?.trim()).toBe('Select metric...');
+    expect(getByTestId<HTMLSelectElement>(host(), 'rule-operator-select').selectedOptions[0].textContent?.trim()).toBe(
+      'Select operator...',
+    );
+    expect(getByTestId<HTMLInputElement>(host(), 'rule-threshold-input').value).toBe('');
+    expect(getByTestId<HTMLInputElement>(host(), 'rule-adjustment-input').value).toBe('');
+    expect(submitButton().disabled).toBeTrue();
 
     getByTestId<HTMLButtonElement>(host(), 'remove-rule-0').click();
     fixture.detectChanges();
 
-    expect(component.policyForm.getRawValue().rules).toEqual([]);
+    expect(host().querySelector('[data-testid="scaling-rule"]')).toBeNull();
     expect(host().textContent).toContain('No rules defined yet.');
   });
 
   it('keeps scaling rule thresholds within the metric percentage range', () => {
-    component.addRule();
+    const policyNameInput = getByTestId<HTMLInputElement>(host(), 'policy-name-input');
+    const submitButton = () => getByTestId<HTMLButtonElement>(host(), 'create-policy-submit');
 
-    const thresholdControl = component.rules.controls[0].controls.threshold;
+    policyNameInput.value = 'Production Web Tier';
+    policyNameInput.dispatchEvent(new Event('input'));
+    getByTestId<HTMLButtonElement>(host(), 'add-rule-button').click();
+    fixture.detectChanges();
 
-    thresholdControl.setValue(-1);
-    expect(thresholdControl.valid).toBeFalse();
+    const metricSelect = getByTestId<HTMLSelectElement>(host(), 'rule-metric-select');
+    const operatorSelect = getByTestId<HTMLSelectElement>(host(), 'rule-operator-select');
+    const thresholdInput = getByTestId<HTMLInputElement>(host(), 'rule-threshold-input');
+    const adjustmentInput = getByTestId<HTMLInputElement>(host(), 'rule-adjustment-input');
 
-    thresholdControl.setValue(101);
-    expect(thresholdControl.valid).toBeFalse();
+    selectOptionByText(metricSelect, 'CPU');
+    selectOptionByText(operatorSelect, '>');
+    adjustmentInput.value = '1';
+    adjustmentInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
 
-    thresholdControl.setValue(100);
-    expect(thresholdControl.valid).toBeTrue();
+    thresholdInput.value = '-1';
+    thresholdInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(submitButton().disabled).toBeTrue();
+
+    thresholdInput.value = '101';
+    thresholdInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(submitButton().disabled).toBeTrue();
+
+    thresholdInput.value = '100';
+    thresholdInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(submitButton().disabled).toBeFalse();
   });
 
   it('updates the estimated monthly cost when instance type or base nodes changes', () => {
@@ -118,8 +148,13 @@ describe('AutoScalingFormComponent', () => {
     spyOn(console, 'log');
     spyOn(window, 'alert');
 
-    component.policyForm.controls.policyName.setValue('Production Web Tier');
-    component.onSubmit();
+    const policyNameInput = getByTestId<HTMLInputElement>(host(), 'policy-name-input');
+
+    policyNameInput.value = 'Production Web Tier';
+    policyNameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    getByTestId<HTMLButtonElement>(host(), 'create-policy-submit').click();
 
     expect(console.log).toHaveBeenCalledWith('Policy Created:', {
       policyName: 'Production Web Tier',
@@ -130,7 +165,45 @@ describe('AutoScalingFormComponent', () => {
     expect(window.alert).toHaveBeenCalledWith('Policy saved successfully (check console)');
   });
 
+  it('saves completed dynamic rules as ScalingPolicy rules', () => {
+    spyOn(console, 'log');
+    spyOn(window, 'alert');
+
+    getByTestId<HTMLInputElement>(host(), 'policy-name-input').value = 'Production Web Tier';
+    getByTestId<HTMLInputElement>(host(), 'policy-name-input').dispatchEvent(new Event('input'));
+    getByTestId<HTMLButtonElement>(host(), 'add-rule-button').click();
+    fixture.detectChanges();
+
+    selectOptionByText(getByTestId<HTMLSelectElement>(host(), 'rule-metric-select'), 'RAM');
+    selectOptionByText(getByTestId<HTMLSelectElement>(host(), 'rule-operator-select'), '<');
+    getByTestId<HTMLInputElement>(host(), 'rule-threshold-input').value = '35';
+    getByTestId<HTMLInputElement>(host(), 'rule-threshold-input').dispatchEvent(new Event('input'));
+    getByTestId<HTMLInputElement>(host(), 'rule-adjustment-input').value = '-1';
+    getByTestId<HTMLInputElement>(host(), 'rule-adjustment-input').dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    getByTestId<HTMLButtonElement>(host(), 'create-policy-submit').click();
+
+    expect(console.log).toHaveBeenCalledWith('Policy Created:', {
+      policyName: 'Production Web Tier',
+      baseInstanceType: 't3.medium',
+      baseNodes: 1,
+      rules: [{ metric: 'RAM', operator: '<', threshold: 35, adjustment: -1 }],
+    });
+  });
+
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
+  }
+
+  function selectOptionByText(select: HTMLSelectElement, text: string): void {
+    const option = Array.from(select.options).find((selectOption) => selectOption.textContent?.trim() === text);
+
+    if (option === undefined) {
+      throw new Error(`Could not find select option: ${text}`);
+    }
+
+    select.value = option.value;
+    select.dispatchEvent(new Event('change'));
   }
 });

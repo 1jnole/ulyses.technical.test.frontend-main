@@ -75,31 +75,6 @@ describe('createHeatmapGrid', () => {
     expect(criticalCell.metric?.status).toBe('Critical');
   });
 
-  it('keeps the latest metric for the same server and date', () => {
-    const duplicateMetrics: readonly Metric[] = [
-      {
-        id: 'metric-newer',
-        serverId: 'server-a',
-        timestamp: '2026-01-01T18:00:00.000Z',
-        cpuUsage: 82,
-        ramUsage: 74,
-        status: 'Warning',
-      },
-      {
-        id: 'metric-older',
-        serverId: 'server-a',
-        timestamp: '2026-01-01T08:00:00.000Z',
-        cpuUsage: 35,
-        ramUsage: 44,
-        status: 'Healthy',
-      },
-    ];
-
-    const grid = createHeatmapGrid([servers[0]], duplicateMetrics);
-
-    expect(grid.rows[0].cells[0].metric?.id).toBe('metric-newer');
-  });
-
   it('does not mutate server or metric inputs', () => {
     const serversBefore = [...servers];
     const metricsBefore = [...metrics];

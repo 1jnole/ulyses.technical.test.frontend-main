@@ -9,7 +9,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellLayoutComponent {
-  navItems = [
+  protected readonly navItems = [
     { label: 'Heatmap Grid', path: '/heatmap', icon: 'M4 6h16M4 12h16m-7 6h7' },
     {
       label: 'Auto-Scaling',

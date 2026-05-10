@@ -52,7 +52,9 @@ testem.log
 # Local agent and planning files
 /AGENTS.md
 /openspec/
-/docs
+/docs/*
+!/docs/TECHNICAL_DELIVERY.md
+!/docs/ARCHITECTURE.md
 
 
 # Browser/test tooling output

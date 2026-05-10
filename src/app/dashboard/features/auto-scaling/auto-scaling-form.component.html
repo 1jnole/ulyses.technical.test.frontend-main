@@ -33,8 +33,8 @@
                 class="w-full px-4 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-slate-800 focus:border-transparent outline-none transition-all"
                 data-testid="instance-type-select"
               >
-                @for (type of instanceOptions; track type.id) {
-                  <option [value]="type.id">{{ type.name }} ({{ type.price }}€/mo )</option>
+                @for (instance of instanceOptions; track instance.value) {
+                  <option [value]="instance.value">{{ instance.label }} ({{ instance.monthlyPrice }}€/mo )</option>
                 }
               </select>
             </div>
@@ -89,8 +89,9 @@
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
                     data-testid="rule-metric-select"
                   >
+                    <option [ngValue]="null" disabled>Select metric...</option>
                     @for (metric of metricOptions; track metric) {
-                      <option [value]="metric">{{ metric }}</option>
+                      <option [ngValue]="metric">{{ metric }}</option>
                     }
                   </select>
                 </div>
@@ -102,8 +103,9 @@
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none"
                     data-testid="rule-operator-select"
                   >
+                    <option [ngValue]="null" disabled>Select operator...</option>
                     @for (operator of operatorOptions; track operator) {
-                      <option [value]="operator">{{ operator }}</option>
+                      <option [ngValue]="operator">{{ operator }}</option>
                     }
                   </select>
                 </div>

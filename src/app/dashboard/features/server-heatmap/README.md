@@ -77,7 +77,6 @@ server-b
 | `createHeatmapGrid`                     | Entry point. Coordinates the full transformation.                   |
 | `createChronologicalColumnsFromMetrics` | Creates the day columns and sorts only those day keys.              |
 | `indexMetricsByServerAndDay`            | Builds the `server -> day -> metric` lookup.                        |
-| `keepLatestMetricForDay`                | If two metrics exist for the same server/day, keeps the latest one. |
 | `createHeatmapRows`                     | Creates one row per server.                                         |
 | `createHeatmapCell`                     | Reads one metric from the lookup and creates one render-ready cell. |
 
