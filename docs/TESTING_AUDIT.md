@@ -26,7 +26,7 @@ It covers the requested behavior at the right levels:
 - Playwright tests cover the main dashboard flows with mocked API data;
 - CI runs build, unit tests, and browser smoke coverage.
 
-The main risk is not missing coverage. The main risk is a few tests becoming too coupled to layout details or demo-only behavior.
+The main risk is not missing coverage. The main risk was a few tests becoming too coupled to layout details or demo-only behavior. The follow-up branch keeps the coverage but removes the most fragile assertions.
 
 ## What Is Strong
 
@@ -41,14 +41,14 @@ The main risk is not missing coverage. The main risk is a few tests becoming too
 
 ## What To Improve If We Touch Tests Again
 
-| Area                         | Risk                                                                                                                                                   | Recommendation                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Heatmap component DOM tests  | A few tests are coupled to layout implementation, especially geometry checks and manual virtual-scroll scrolling.                                      | Keep one performance/virtual-scroll guard, but avoid testing exact geometry unless layout clipping is a known product risk. |
-| Heatmap modal test           | It loops through cells until a status is found. That works, but it is coupled to grid ordering.                                                        | Prefer a more direct fixture or mapper-level guarantee if this becomes flaky. Do not add more modal permutations.           |
-| Auto Scaling submit feedback | `console.log` and `window.alert` are demo behavior. Testing them is acceptable because the original demo path remains, but it is not product-critical. | Keep one small smoke-style assertion only. Avoid expanding tests around alert copy.                                         |
-| Playwright smoke test        | It currently covers a lot in one test. That is efficient, but harder to diagnose if it fails.                                                          | Keep smoke small: app boots, main navigation works, one representative data render. Leave full flows to acceptance tests.   |
-| Playwright API mock          | One smoke mock only matches `localhost:3000`, while acceptance uses a more flexible host matcher.                                                      | Use the flexible matcher everywhere if the e2e tests are edited again.                                                      |
-| `app.component.spec.ts`      | Very shallow.                                                                                                                                          | Acceptable as a basic smoke test. No need to expand unless app-level behavior is added.                                     |
+| Area                         | Risk                                                                                                                                                   | Recommendation                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Heatmap component DOM tests  | Geometry checks and manual virtual-scroll scrolling can become layout-coupled.                                                                         | The geometry assertion was removed. One virtual-scroll guard remains because it protects the README performance requirement. |
+| Heatmap modal test           | Looping through cells until a status is found is coupled to grid ordering.                                                                             | The modal test now opens one known rendered metric cell. The mapper tests keep the status/date permutations covered.         |
+| Auto Scaling submit feedback | `console.log` and `window.alert` are demo behavior. Testing them is acceptable because the original demo path remains, but it is not product-critical. | The assertion was simplified to check the save action without depending on the exact alert copy.                             |
+| Playwright smoke test        | A broad smoke test is efficient, but harder to diagnose if it fails.                                                                                   | The smoke test now covers boot, main route navigation, and one representative data render. Full flows stay in acceptance.    |
+| Playwright API mock          | Smoke and acceptance should intercept the same local API hosts.                                                                                        | The smoke mock now uses the same flexible matcher for `localhost` and `127.0.0.1` as acceptance.                             |
+| `app.component.spec.ts`      | Very shallow.                                                                                                                                          | Acceptable as a basic smoke test. No need to expand unless app-level behavior is added.                                      |
 
 ## Edge Cases Already Covered
 
@@ -62,12 +62,12 @@ This is enough maturity for the scope. More edge cases should be added only when
 
 ## Recommended Next Test Changes
 
-If we decide to make one small cleanup pass, do only these:
+The cleanup pass applied from this audit did only these:
 
-1. Replace the Playwright smoke API route matcher with the same flexible `localhost|127.0.0.1` matcher used by acceptance tests.
-2. Reduce the smoke spec to the minimum boot/navigation/render path, or split the broader flow into named acceptance tests.
-3. Remove or downgrade the heatmap geometry assertion unless clipping is a known acceptance requirement.
-4. Add one Auto Scaling negative browser-level assertion only if we want an e2e edge case: adding a blank rule keeps submit disabled.
+1. Replaced the Playwright smoke API route matcher with the same flexible local-host matcher used by acceptance tests.
+2. Reduced the smoke spec to the minimum boot/navigation/render path.
+3. Removed the heatmap geometry assertion because clipping is not an explicit acceptance requirement.
+4. Added one Auto Scaling negative browser-level assertion: adding a blank rule keeps submit disabled.
 
 Do not add a large matrix of e2e cases. The current unit/component tests already cover most edge behavior faster and more directly.
 

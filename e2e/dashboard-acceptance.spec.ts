@@ -25,37 +25,39 @@ const serverApiFixtures: readonly ServerFixture[] = [
   { id: 'server-b', hostname: 'worker-01', region: 'us-east-1', type: 't3.medium' },
 ];
 
-const metricApiFixtures: readonly MetricFixture[] = [
-  {
-    id: 'metric-healthy',
-    serverId: 'server-a',
-    timestamp: '2026-01-01T00:00:00.000Z',
-    cpuUsage: 35,
-    ramUsage: 44,
-    status: 'Healthy',
-  },
-  {
-    id: 'metric-warning',
-    serverId: 'server-a',
-    timestamp: '2026-01-02T00:00:00.000Z',
-    cpuUsage: 76,
-    ramUsage: 61,
-    status: 'Warning',
-  },
-  {
-    id: 'metric-critical',
-    serverId: 'server-b',
-    timestamp: '2026-01-01T00:00:00.000Z',
-    cpuUsage: 93,
-    ramUsage: 88,
-    status: 'Critical',
-  },
-];
+const healthyMetricFixture: MetricFixture = {
+  id: 'metric-healthy',
+  serverId: 'server-a',
+  timestamp: '2026-01-01T00:00:00.000Z',
+  cpuUsage: 35,
+  ramUsage: 44,
+  status: 'Healthy',
+};
+
+const warningMetricFixture: MetricFixture = {
+  id: 'metric-warning',
+  serverId: 'server-a',
+  timestamp: '2026-01-02T00:00:00.000Z',
+  cpuUsage: 76,
+  ramUsage: 61,
+  status: 'Warning',
+};
+
+const criticalMetricFixture: MetricFixture = {
+  id: 'metric-critical',
+  serverId: 'server-b',
+  timestamp: '2026-01-01T00:00:00.000Z',
+  cpuUsage: 93,
+  ramUsage: 88,
+  status: 'Critical',
+};
+
+const metricApiFixtures: readonly MetricFixture[] = [healthyMetricFixture, warningMetricFixture, criticalMetricFixture];
 
 test.describe('Infrastructure dashboard acceptance', () => {
   test('renders the heatmap and opens a metric detail', async ({ page }) => {
     const browserErrors = captureBrowserErrors(page);
-    const dashboardApi = await mockDashboardApi(page);
+    const dashboardApi = await mockDashboardApi(page, { metrics: [healthyMetricFixture] });
 
     await test.step('open the default dashboard route', async () => {
       await page.goto('/');
@@ -66,14 +68,14 @@ test.describe('Infrastructure dashboard acceptance', () => {
 
     await test.step('render the heatmap grid from API data', async () => {
       await expect(page.getByTestId('heatmap-grid')).toBeVisible();
-      await expect(page.getByTestId('heatmap-date-column')).toHaveText(['Jan 1', 'Jan 2']);
+      await expect(page.getByTestId('heatmap-date-column')).toHaveText(['Jan 1']);
       await expect(page.getByTestId('heatmap-server-row')).toHaveCount(2);
       await expect(page.getByText('api-01')).toBeVisible();
       await expect(page.getByText('worker-01')).toBeVisible();
     });
 
     await test.step('open a metric detail', async () => {
-      await page.getByTestId('heatmap-cell').first().click();
+      await page.getByTestId('heatmap-cell').click();
 
       await expect(page.getByRole('heading', { name: 'Server Detail' })).toBeVisible();
       await expect(page.getByText('CPU Usage')).toBeVisible();
@@ -152,10 +154,32 @@ test.describe('Infrastructure dashboard acceptance', () => {
 
     await expectCleanRun(dashboardApi, browserErrors);
   });
+
+  test('keeps auto-scaling submit disabled while a new rule is incomplete', async ({ page }) => {
+    const browserErrors = captureBrowserErrors(page);
+    const dashboardApi = await mockDashboardApi(page);
+
+    await test.step('open the auto-scaling policy builder with a valid base policy', async () => {
+      await page.goto('/auto-scaling');
+
+      await page.getByPlaceholder('e.g. Production Web Tier').fill('Production Web Tier');
+      await expect(page.getByRole('button', { name: 'Create Scaling Policy' })).toBeEnabled();
+    });
+
+    await test.step('add an incomplete dynamic rule', async () => {
+      await page.getByRole('button', { name: 'Add Rule' }).click();
+
+      await expect(page.getByTestId('scaling-rule')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Create Scaling Policy' })).toBeDisabled();
+    });
+
+    await expectCleanRun(dashboardApi, browserErrors);
+  });
 });
 
-async function mockDashboardApi(page: Page): Promise<DashboardApiMock> {
+async function mockDashboardApi(page: Page, options: { readonly metrics?: readonly MetricFixture[] } = {}): Promise<DashboardApiMock> {
   const unexpectedApiRequests: string[] = [];
+  const mockedMetrics = options.metrics ?? metricApiFixtures;
 
   await page.route(/https?:\/\/(?:localhost|127\.0\.0\.1):3000\/.*/, async (route) => {
     const url = new URL(route.request().url());
@@ -167,9 +191,7 @@ async function mockDashboardApi(page: Page): Promise<DashboardApiMock> {
 
     if (url.pathname === '/metrics') {
       const selectedServerId = url.searchParams.get('serverId');
-      const responseBody = selectedServerId
-        ? metricApiFixtures.filter((metric) => metric.serverId === selectedServerId)
-        : metricApiFixtures;
+      const responseBody = selectedServerId ? mockedMetrics.filter((metric) => metric.serverId === selectedServerId) : mockedMetrics;
 
       await fulfillJson(route, responseBody);
       return;
