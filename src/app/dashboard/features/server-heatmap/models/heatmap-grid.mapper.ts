@@ -3,6 +3,11 @@ import type { Server } from '@dashboard/models/server.model';
 
 import type { HeatmapCell, HeatmapColumn, HeatmapGrid, HeatmapRow } from './heatmap-grid.model';
 
+interface HeatmapIndex {
+  readonly dateKeys: ReadonlySet<string>;
+  readonly metricLookup: ReadonlyMap<string, ReadonlyMap<string, Metric>>;
+}
+
 const dayLabelFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -16,22 +21,23 @@ const dayLabelFormatter = new Intl.DateTimeFormat('en-US', {
  * server/day lookup is a Map read instead of a scan over the full metrics list.
  */
 export function createHeatmapGrid(servers: readonly Server[], metrics: readonly Metric[]): HeatmapGrid {
-  const columns = createChronologicalColumnsFromMetrics(metrics);
-  const metricsByServerAndDay = indexMetricsByServerAndDay(metrics);
+  const index = indexMetrics(metrics);
+  const columns = createColumns(index.dateKeys);
 
   return {
     columns,
-    rows: createHeatmapRows(servers, columns, metricsByServerAndDay),
+    rows: createHeatmapRows(servers, columns, index.metricLookup),
   };
 }
 
-function createChronologicalColumnsFromMetrics(metrics: readonly Metric[]): readonly HeatmapColumn[] {
-  const dateKeys = new Set<string>();
-
-  for (const metric of metrics) {
-    dateKeys.add(getDateKeyFromTimestamp(metric.timestamp));
-  }
-
+/**
+ * Turns unique metric dates into the heatmap header columns.
+ *
+ * Sorting happens only on the small set of unique dates, not on the full metric
+ * list, so unordered API data still renders chronologically without extra row
+ * work.
+ */
+function createColumns(dateKeys: ReadonlySet<string>): readonly HeatmapColumn[] {
   // Sort only the unique day keys used by the header; metric inputs stay untouched.
   const sortedDateKeys = Array.from(dateKeys).sort((firstDateKey, secondDateKey) => firstDateKey.localeCompare(secondDateKey));
 
@@ -42,27 +48,38 @@ function createChronologicalColumnsFromMetrics(metrics: readonly Metric[]): read
 }
 
 /**
- * Creates the 2D lookup used by the grid: server id first, day second.
+ * Creates the date keys and 2D lookup in one pass: server id first, day second.
+ *
+ * Lookup shape:
+ *
+ * server id -> day key -> latest metric for that server/day
  *
  * The Map is mutable only while this function builds the index. It is returned
  * as readonly because the rest of the heatmap should only read prepared data.
  */
-function indexMetricsByServerAndDay(metrics: readonly Metric[]): ReadonlyMap<string, ReadonlyMap<string, Metric>> {
-  const metricsByServerAndDay = new Map<string, Map<string, Metric>>();
+function indexMetrics(metrics: readonly Metric[]): HeatmapIndex {
+  const dateKeys = new Set<string>();
+  const metricLookup = new Map<string, Map<string, Metric>>();
 
   for (const metric of metrics) {
     const dateKey = getDateKeyFromTimestamp(metric.timestamp);
-    let metricsByDay = metricsByServerAndDay.get(metric.serverId);
+    dateKeys.add(dateKey);
+
+    // Create the inner day lookup the first time we see a server.
+    let metricsByDay = metricLookup.get(metric.serverId);
 
     if (metricsByDay === undefined) {
       metricsByDay = new Map<string, Metric>();
-      metricsByServerAndDay.set(metric.serverId, metricsByDay);
+      metricLookup.set(metric.serverId, metricsByDay);
     }
 
     keepLatestMetricForDay(metricsByDay, dateKey, metric);
   }
 
-  return metricsByServerAndDay;
+  return {
+    dateKeys,
+    metricLookup,
+  };
 }
 
 /**
@@ -70,13 +87,17 @@ function indexMetricsByServerAndDay(metrics: readonly Metric[]): ReadonlyMap<str
  * The cell keeps the latest timestamp so the visible state is deterministic.
  */
 function keepLatestMetricForDay(metricsByDay: Map<string, Metric>, dateKey: string, metric: Metric): void {
-  const currentMetric = metricsByDay.get(dateKey);
+  const existingMetric = metricsByDay.get(dateKey);
 
-  if (currentMetric === undefined || metric.timestamp > currentMetric.timestamp) {
+  if (existingMetric === undefined || metric.timestamp > existingMetric.timestamp) {
     metricsByDay.set(dateKey, metric);
   }
 }
 
+/**
+ * Creates the render-ready row and cell objects consumed by the Angular
+ * template. After indexing, each server/day cell is resolved with two Map reads.
+ */
 function createHeatmapRows(
   servers: readonly Server[],
   columns: readonly HeatmapColumn[],
