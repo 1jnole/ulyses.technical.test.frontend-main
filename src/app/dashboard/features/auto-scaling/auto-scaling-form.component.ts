@@ -83,7 +83,7 @@ export class AutoScalingFormComponent {
       }),
       threshold: new FormControl(rule.threshold, {
         nonNullable: true,
-        validators: [Validators.required],
+        validators: [Validators.required, Validators.min(0), Validators.max(100)],
       }),
       adjustment: new FormControl(rule.adjustment, {
         nonNullable: true,

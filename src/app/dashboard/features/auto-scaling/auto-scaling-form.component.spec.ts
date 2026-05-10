@@ -83,6 +83,21 @@ describe('AutoScalingFormComponent', () => {
     expect(host().textContent).toContain('No rules defined yet.');
   });
 
+  it('keeps scaling rule thresholds within the metric percentage range', () => {
+    component.addRule();
+
+    const thresholdControl = component.rules.controls[0].controls.threshold;
+
+    thresholdControl.setValue(-1);
+    expect(thresholdControl.valid).toBeFalse();
+
+    thresholdControl.setValue(101);
+    expect(thresholdControl.valid).toBeFalse();
+
+    thresholdControl.setValue(100);
+    expect(thresholdControl.valid).toBeTrue();
+  });
+
   it('updates the estimated monthly cost when instance type or base nodes changes', () => {
     const instanceSelect = getByTestId<HTMLSelectElement>(host(), 'instance-type-select');
     const baseNodesInput = getByTestId<HTMLInputElement>(host(), 'base-nodes-input');
