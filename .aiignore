@@ -18,13 +18,6 @@ playwright-report/
 # Generated mock API data
 db.json
 
-# Local agent and planning files
-AGENTS.md
-openspec/
-
-# Large local course-derived playbooks
-docs/*-playbook.md
-
 # Logs
 *.log
 npm-debug.log*
