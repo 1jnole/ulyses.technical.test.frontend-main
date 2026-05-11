@@ -50,12 +50,8 @@ testem.log
 /db.json
 
 # Local agent and planning files
-/AGENTS.md
 /openspec/
-/docs/*
-!/docs/TECHNICAL_DELIVERY.md
-!/docs/ARCHITECTURE.md
-!/docs/TESTING_AUDIT.md
+
 
 
 # Browser/test tooling output

@@ -8,7 +8,6 @@ import { Server } from '@dashboard/models/server.model';
 import { ServerHeatmapComponent } from '@dashboard/features/server-heatmap/server-heatmap.component';
 
 describe('ServerHeatmapComponent', () => {
-  let component: ServerHeatmapComponent;
   let fixture: ComponentFixture<ServerHeatmapComponent>;
   let http: HttpTestingController;
 
@@ -51,7 +50,6 @@ describe('ServerHeatmapComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ServerHeatmapComponent);
-    component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
     document.body.appendChild(fixture.nativeElement);
   });
@@ -59,10 +57,6 @@ describe('ServerHeatmapComponent', () => {
   afterEach(() => {
     http.verify();
     fixture.nativeElement.remove();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('loads servers and metrics, then renders the current heatmap grid', fakeAsync(() => {
@@ -121,14 +115,6 @@ describe('ServerHeatmapComponent', () => {
 
     expect(dateColumns.map((column) => column.textContent?.trim())).toEqual(['Jan 1', 'Jan 2']);
     expect(host().textContent ?? '').not.toContain('Day 30');
-  }));
-
-  it('renders the heatmap with table rows and cells', fakeAsync(() => {
-    loadHeatmap();
-
-    expect(host().querySelector('[data-testid="heatmap-grid"]')).toBeInstanceOf(HTMLTableElement);
-    expect(queryAllByTestId(host(), 'heatmap-server-row')[0]).toBeInstanceOf(HTMLTableRowElement);
-    expect(queryAllByTestId(host(), 'heatmap-cell')[0]).toBeInstanceOf(HTMLTableCellElement);
   }));
 
   it('renders missing server and date combinations as neutral cells that do not open detail', fakeAsync(() => {

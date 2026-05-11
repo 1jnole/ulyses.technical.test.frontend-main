@@ -45,7 +45,7 @@
             <cdk-virtual-scroll-viewport
               class="min-h-0 flex-1 overflow-auto bg-white"
               [itemSize]="33"
-              (scroll)="syncHeatmapHeaderScroll($event, heatmapHeader)"
+              (scroll)="copyHorizontalScrollToHeader($event, heatmapHeader)"
               data-testid="heatmap-virtual-scroll"
             >
               <table class="w-max min-w-full table-fixed divide-y divide-slate-200 border-collapse" data-testid="heatmap-grid">

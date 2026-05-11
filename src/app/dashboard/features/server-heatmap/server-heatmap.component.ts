@@ -28,7 +28,11 @@ export class ServerHeatmapComponent {
 
   protected readonly trackHeatmapRow: TrackByFunction<HeatmapRow> = (_index, row) => row.server.id;
 
-  protected syncHeatmapHeaderScroll(event: Event, heatmapHeader: HTMLElement): void {
+  /**
+   * CDK virtualizes the table body separately from the header, so the header
+   * needs this small DOM sync to stay horizontally aligned with the cells.
+   */
+  protected copyHorizontalScrollToHeader(event: Event, heatmapHeader: HTMLElement): void {
     if (event.target instanceof HTMLElement) {
       heatmapHeader.scrollLeft = event.target.scrollLeft;
     }
@@ -43,12 +47,9 @@ export class ServerHeatmapComponent {
   }
 
   private loadHeatmapGrid(): Observable<HeatmapGridLoadResult> {
-    return forkJoin({
-      servers: this.dashboardApi.getServers(),
-      metrics: this.dashboardApi.getMetrics(),
-    }).pipe(
+    return forkJoin([this.dashboardApi.getServers(), this.dashboardApi.getMetrics()]).pipe(
       map(
-        ({ servers, metrics }): HeatmapGridLoadResult => ({
+        ([servers, metrics]): HeatmapGridLoadResult => ({
           status: 'ready',
           grid: createHeatmapGrid(servers, metrics),
         }),

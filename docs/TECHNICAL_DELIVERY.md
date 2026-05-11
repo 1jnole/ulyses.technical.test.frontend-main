@@ -1,91 +1,114 @@
 # Technical Delivery Notes
 
-This document summarizes the work delivered on top of the original project, using the root `README.md` as the source of truth for the technical test requirements.
+This document summarizes the implementation delivered on top of the original project. The root `README.md` remains the source of truth for the exercise statement.
 
-The goal was to meet the requested behavior without changing the business scope, while keeping the code readable, maintainable, and easy to review.
+The goal was to meet the requested Angular behavior without changing the business scope, while keeping the code readable, maintainable, and easy to review.
+
+## How To Review
+
+- Original exercise statement: `README.md`
+- Architecture notes: `docs/ARCHITECTURE.md`
+- Server Heatmap flow: `docs/SERVER_HEATMAP_FLOW.md`
+- Server Metrics flow: `docs/SERVER_METRICS_FLOW.md`
+- Main implementation areas:
+  - `src/app/dashboard/features/server-heatmap`
+  - `src/app/dashboard/features/auto-scaling`
+  - `src/app/dashboard/features/server-metrics`
+  - `src/app/dashboard/data-access`
+- Main local quality gate: `npm run verify`
+- Browser-level flows: `npm run test:e2e`
 
 ## Executive Summary
 
-- The heatmap was optimized by moving work out of the template, preparing render-ready data, and reducing DOM pressure with virtual scroll.
-- The auto-scaling form was rebuilt as a strictly typed reactive form with dynamic rules and live cost calculation.
-- Server metrics data loading was moved to a service with cache and cancellation-friendly RxJS flow.
-- A safety harness was added with unit tests, Playwright smoke tests, formatting, linting, type checking, and CI validation.
-- The high-level scaffold evolution and architecture rationale are documented in `docs/ARCHITECTURE.md`.
+- Server Heatmap now moves expensive work out of the template, prepares render-ready grid data, and uses CDK virtual scroll to control DOM size.
+- Auto Scaling was rebuilt as a strictly typed reactive form aligned with `ScalingPolicy`, including dynamic rules and live cost calculation.
+- Server Metrics now loads through a dedicated service with cache, pending-request sharing, cancellation-friendly selection, and explicit loading/empty/error states.
+- Verification was expanded with behavior-focused unit tests, Angular integration tests, Playwright acceptance flows, linting, formatting, type checking, build validation, and CI.
 
 ## Requirement Coverage
 
-| Area           | What was delivered                                                                                                                                                     | Why                                                                                                                                                                                                      |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server Heatmap | `OnPush`, no method calls inside `@for` loops, render-ready grid structure, O(1) metric lookups, CDK virtual scroll for DOM control, and a separated detail component. | The original issue was a mix of repeated template work and too many DOM nodes. Preprocessing data keeps rendering cheap, while virtual scroll keeps the browser from rendering the full dataset at once. |
-| Auto Scaling   | Strictly typed reactive form aligned with `ScalingPolicy`, dynamic rules with `FormArray`, live estimated cost with Signals, and explicit option models.               | The README asks for a typed dynamic form. `FormArray` fits user-defined rules, and Signals fit derived cost state from current form values.                                                              |
-| Server Metrics | HTTP logic moved to a service, cached loaded server metrics, cancellation-friendly RxJS flow, and managed subscription patterns.                                       | Fetching, caching, and race-condition handling belong outside the UI template. The component stays focused on selection and rendering.                                                                   |
+| Area           | Delivered                                                                                                                                                               | Review focus                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Server Heatmap | `OnPush`, no template method calls inside `@for` loops, render-ready rows/cells, O(1) metric lookups, CDK virtual scroll, and a separated detail component.             | Rendering cost is paid once in a mapper instead of repeatedly in the template. The browser does not render the full row set at once. |
+| Auto Scaling   | Typed reactive form aligned with `ScalingPolicy`, `FormArray` dynamic rules, Signals-based estimated cost, derived instance options, and valid/invalid submit behavior. | The form models the domain contract without introducing external state management or extra business rules.                           |
+| Server Metrics | HTTP moved out of the component, cached loaded metrics by server, shared pending requests, `switchMap` cancellation, and explicit UI states.                            | Fetching, caching, and race-condition handling are owned by services/RxJS instead of template code.                                  |
 
-## Safety Harness
+## Key Decisions
 
-| Safety layer           | What it covers                                                                                                        | Why it was added                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Unit tests             | Component behavior, service behavior, mappers, typed form behavior, cache and async flows.                            | To protect the expected behavior while refactoring implementation details.                      |
-| Playwright smoke tests | App boot, navigation, heatmap rendering, metric detail modal, server metrics selection, and auto-scaling submit flow. | To freeze the main browser-level user flows from the initial app and catch runtime regressions. |
-| Browser/runtime checks | Console errors and unexpected API calls in the smoke flow.                                                            | Some regressions only appear in the browser even when TypeScript compiles.                      |
-| CI workflow            | Clean install, build, Angular unit tests, Playwright browser install, and smoke tests.                                | To confirm the project works outside the local development environment.                         |
+### Server Heatmap
 
-The tests were added before and during the refactor, not only at the end. As the implementation became more structured, the tests were updated and extended to keep the feedback loop useful.
+- `createHeatmapGrid` converts the flat API responses into columns, rows, and cells before rendering. Each server/day cell is resolved from a `Map` lookup instead of scanning the full metrics list.
+- CDK virtual scroll was chosen over canvas because it stays inside the Angular ecosystem and keeps bindings, table semantics, testing, and accessibility more straightforward. Canvas could reduce DOM pressure further, but would require custom hit-testing, focus behavior, tooltip handling, and more manual browser verification.
+- Pagination and region grouping were left out because they change the operator workflow. The implementation preserves the original global heatmap and optimizes its rendering first.
+- The heatmap uses a single error state when required data cannot load. The grid needs both servers and metrics; partial rendering would require a product decision for what incomplete data should mean.
+- The full heatmap load is not cached yet. The requirement focuses on render performance, O(1) cell lookup, and DOM control; caching all metrics would add stale-data and memory tradeoffs.
+- The render-ready grid accepts memory proportional to `servers * date columns` in exchange for a simpler template and cheap reads. If the dataset grows significantly, the next step would be column virtualization, region grouping, or canvas.
 
-## Tooling
+### Auto Scaling
 
-| Tooling            | Why                                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------------------- |
-| Prettier           | Keeps formatting consistent across the repository, independent of editor settings.                 |
-| ESLint             | Enforces Angular and TypeScript rules so code style and common mistakes are checked automatically. |
-| `typecheck` script | Validates strict TypeScript compilation for app and spec code.                                     |
-| `verify` script    | Groups the main local checks so the reviewer can run a single command for the usual quality gate.  |
-| GitHub Actions CI  | Runs the important checks in a clean environment to avoid hidden local setup assumptions.          |
+- The form uses typed Angular reactive forms rather than a generic `FormGroup`, so the form shape stays aligned with `ScalingPolicy`.
+- Dynamic scaling rules use `FormArray` because the user controls how many rules exist.
+- Estimated monthly cost is derived with Signals from the selected instance type and base node count.
+- Thresholds are required but not bounded to `0..100`. `CPU` and `RAM` look percentage-like, but the exercise does not define that business rule for `ScalingRule.threshold`.
+- Submit remains demo behavior because persistence is outside the requested scope.
 
-## Code Quality Decisions
+### Server Metrics
 
-| Decision                                            | Why                                                                                                                                                                                                                                                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use `protected readonly` for template-only members. | Angular templates can access `protected` members, so they do not need to be public. This keeps the component API smaller and makes intent clearer. `readonly` also prevents accidental reassignment.                                                                                                |
-| Keep a consistent class member order.               | Dependencies first, then template state, then template handlers, then private helpers. This makes components faster to scan without adding unnecessary architecture.                                                                                                                                |
-| Prefer strict TypeScript over loose shapes.         | Typed forms, typed mappers, `satisfies`, `Record<Union, Value>`, and no `any` make invalid states harder to introduce while keeping the code understandable.                                                                                                                                        |
-| Derive auto-scaling instance types once.            | `BASE_INSTANCE_TYPES` keeps the same valid values and prices from the original `ScalingPolicy`, but derives `BaseInstanceType` from a single tuple and checks `INSTANCE_PRICES` with `satisfies Record<BaseInstanceType, number>`. This is a typing/maintainability change, not new business logic. |
-| Do not add Zod.                                     | Zod is useful for unknown external data, but the README does not request a runtime schema dependency and the mock API contract is defined by the project. Angular validators, strict models, typed mapping, and tests provide a practical safety net without overengineering.                       |
-| Keep new rules empty until completed.               | The form should not silently invent business values. The user creates the scaling rule, and the form only allows submit once the rule is valid.                                                                                                                                                     |
+- `DashboardApiService` owns the raw HTTP calls, while `ServerMetricsService` owns server-metrics cache behavior.
+- Resolved metrics are cached by server id, and pending requests are shared so duplicate selections do not create duplicate network calls.
+- `switchMap` keeps rapid server selection cancellation-friendly; obsolete requests are cancelled and cannot overwrite the latest selected server state.
+- The metrics table keeps the starter project's five-row preview behavior. The original template used `serverMetrics.slice(0, 5)` directly; this implementation moves that non-mutating preview slice into the load mapper so the template receives render-ready rows and avoids calling array methods from the view.
+- Failed metrics requests are not cached. The user can recover by selecting another server or selecting the same server again later.
+- No retry button was added. It is a useful UX enhancement, but the requested scope was service extraction, cache, cancellation, and state handling.
 
-## Scope Decisions
+### Project Scope
 
-| Decision                                                                                          | Why                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The mock backend contract and data shape were not redesigned.                                     | They are part of the original exercise and make the solution comparable to the README requirements.                                                                                                                                                                                                                                                                                               |
-| The root `README.md` was left unchanged.                                                          | It is the statement of the technical test and should remain comparable for review.                                                                                                                                                                                                                                                                                                                |
-| Domain models moved under the dashboard boundary.                                                 | The original README references the initial `src/app/models` location. The contract is preserved, but the files now live under `src/app/dashboard/models` as part of the feature-oriented scaffold.                                                                                                                                                                                                |
-| The heatmap optimization does not rely on changing the seed.                                      | The expected approach is to run the provided seed and fix the application behavior. The README and seed volume are not perfectly aligned, but that inconsistency was treated as part of the exercise input instead of being solved by editing the generator. If the data volume grows, the browser can become the incident point, so the fix belongs in the app rendering/data-preparation layer. |
-| No external state management library was added.                                                   | The README asks to use native Angular, RxJS, and Signals patterns.                                                                                                                                                                                                                                                                                                                                |
-| Auto-scaling submit remains demo behavior.                                                        | The requested scope is typed form, dynamic rules, and cost calculation, not API persistence.                                                                                                                                                                                                                                                                                                      |
-| Auto-scaling threshold percentage bounds were detected but not added.                             | `CPU` and `RAM` thresholds look percentage-like, but the root `README.md` and original form do not define a `0..100` rule for `ScalingRule.threshold`. The form keeps the required-field validation needed to build a typed rule and avoids adding extra business validation.                                                                                                                     |
-| Heatmap uses a general error state when required data cannot be loaded.                           | The grid needs both servers and metrics. A partial experience would require an extra product decision.                                                                                                                                                                                                                                                                                            |
-| Heatmap preprocessing was kept in a feature mapper instead of directly inside the component body. | The README asks for O(1) rendering reads. Keeping that transformation in a pure mapper satisfies the behavior while keeping the Angular component smaller and easier to test.                                                                                                                                                                                                                     |
-| Visual changes were kept functional rather than brand-led.                                        | Some layout and Tailwind markup changed to support the delivered behavior and reviewability, but the work was not treated as a full visual redesign or rebranding exercise.                                                                                                                                                                                                                       |
+- The root `README.md` was left unchanged so the exercise statement remains comparable for review.
+- The mock API contract and `seed.js` behavior were not redesigned. The app adapts to the provided API shape instead of changing the exercise input.
+- The README and `seed.js` volume mismatch was detected but not corrected. Following the exercise guidance, both files were left unchanged and the application was optimized to handle the provided/generated data shape. If the dataset volume increases, the browser becomes the risk point, so the heatmap solution focuses on data preparation and DOM control.
+- The API base URL remains `http://localhost:3000` because the README defines the mock server on port `3000`. A production app would move this behind environment configuration.
+- Domain models moved under the dashboard boundary. The contracts are preserved, but their location now matches the feature-oriented structure.
+- No external state management library was added. The implementation stays with Angular, RxJS, and Signals as requested.
+- Zod or other runtime schema libraries were not added. The mock API contract is known, and strict TypeScript, typed mappers, Angular validators, and tests are enough for this exercise.
+- Visual changes were kept functional rather than brand-led.
+
+## Testing And Verification
+
+The test suite is split by intent and risk, matching the course guidance to choose the smallest test shape that proves the behavior:
+
+- Focused unit tests cover pure mappers, typed form behavior, service cache behavior, and async flows that do not need a browser.
+- Angular integration tests cover real standalone components with their templates, services, Angular change detection, and controlled HTTP responses through `HttpTestingController`.
+- Playwright acceptance coverage checks the browser-level feature flows: shell boot, route navigation, heatmap detail, server metrics selection, and auto-scaling submission.
+- Browser/runtime checks assert no unexpected API calls or console errors during e2e flows.
+
+There is no separate smoke suite. The former smoke checks were folded into the Playwright acceptance tests because, for this exercise size, they did not represent a separate quality gate or a distinct risk from the existing browser-level flows.
+
+Representative integration coverage:
+
+| Test surface             | File                                                                                   | Boundary covered                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Heatmap component        | `src/app/dashboard/features/server-heatmap/server-heatmap.component.spec.ts`           | Component + template + API data + grid mapping + virtual scroll + detail modal.                               |
+| Server Metrics component | `src/app/dashboard/features/server-metrics/server-metrics.component.spec.ts`           | Component + service-driven HTTP state + loading/empty/error states + cache and cancellation interactions.     |
+| Server Metrics service   | `src/app/dashboard/features/server-metrics/data-access/server-metrics.service.spec.ts` | Service cache, shared pending requests, failed-request behavior, cancellation, and HTTP request expectations. |
+| Dashboard API service    | `src/app/dashboard/data-access/dashboard-api.service.spec.ts`                          | API boundary URLs, methods, request sharing, and cached server-list behavior.                                 |
+
+Checks run successfully during delivery:
+
+| Command                | Result       |
+| ---------------------- | ------------ |
+| `npm run format:check` | Passed       |
+| `npm run lint`         | Passed       |
+| `npm run typecheck`    | Passed       |
+| `npm run test:ci`      | `44 SUCCESS` |
+| `npm run test:e2e`     | `4 passed`   |
+| `npm run build`        | Passed       |
 
 ## Future Improvements
 
-| Improvement                             | Why it was left for later                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Cache the full heatmap load.            | Useful for repeated navigation, but the README focuses on render performance and O(1) grid reads.                   |
-| Add partial heatmap error states.       | Needs a product decision for what to show when only part of the data is available.                                  |
-| Calculate real Server Metrics averages. | The inherited static values could be replaced, but that changes displayed business data beyond the requested scope. |
-| Persist auto-scaling policies.          | A valid next step, but persistence is not requested by the original README.                                         |
-
-## Verification
-
-The following checks were run successfully:
-
-```bash
-npm run typecheck
-npm run lint
-npm run test:ci
-npm run build
-npm run format:check
-```
-
-Relevant result: the Angular unit test suite completed with `49 SUCCESS`.
+| Improvement                                                           | Why it was left for later                                                                                                |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Cache the full heatmap load.                                          | Useful for repeated navigation, but the README focuses on render performance and O(1) grid reads.                        |
+| Add partial heatmap error states.                                     | Needs a product decision for what to show when only part of the data is available.                                       |
+| Replace inherited static Server Metrics summary with real aggregates. | Useful follow-up, but the requested Server Metrics scope focused on HTTP separation, cache, cancellation, and UI states. |
+| Add richer form validators and inline error messages.                 | Useful for production UX, but the exercise scope focused on typed form structure, dynamic rules, and cost calculation.   |
+| Persist auto-scaling policies.                                        | A valid next step, but persistence is not requested by the original README.                                              |

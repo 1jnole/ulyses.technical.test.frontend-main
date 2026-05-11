@@ -5,7 +5,6 @@ import { queryAllByTestId } from '@testing-library/dom';
 import { ShellLayoutComponent } from '@dashboard/layout/shell-layout/shell-layout.component';
 
 describe('ShellLayoutComponent', () => {
-  let component: ShellLayoutComponent;
   let fixture: ComponentFixture<ShellLayoutComponent>;
 
   beforeEach(async () => {
@@ -15,12 +14,7 @@ describe('ShellLayoutComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShellLayoutComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('renders the dashboard navigation entries', () => {

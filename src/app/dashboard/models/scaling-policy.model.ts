@@ -1,13 +1,17 @@
+import { BASE_INSTANCE_TYPES, SCALING_METRICS, SCALING_OPERATORS } from './scaling-policy.constants';
+
+export type ScalingMetric = (typeof SCALING_METRICS)[number];
+
+export type ScalingOperator = (typeof SCALING_OPERATORS)[number];
+
+export type BaseInstanceType = (typeof BASE_INSTANCE_TYPES)[number];
+
 export interface ScalingRule {
-  metric: 'CPU' | 'RAM';
-  operator: '>' | '<';
+  metric: ScalingMetric;
+  operator: ScalingOperator;
   threshold: number;
   adjustment: number;
 }
-
-export const BASE_INSTANCE_TYPES = ['t3.medium', 'm5.large', 'c6g.xlarge'] as const;
-
-export type BaseInstanceType = (typeof BASE_INSTANCE_TYPES)[number];
 
 export interface ScalingPolicy {
   policyName: string;
@@ -15,9 +19,3 @@ export interface ScalingPolicy {
   baseNodes: number;
   rules: ScalingRule[];
 }
-
-export const INSTANCE_PRICES = {
-  't3.medium': 50,
-  'm5.large': 120,
-  'c6g.xlarge': 200,
-} satisfies Record<BaseInstanceType, number>;
