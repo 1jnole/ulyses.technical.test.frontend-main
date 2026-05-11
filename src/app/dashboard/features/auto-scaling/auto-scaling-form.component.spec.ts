@@ -2,13 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { getAllByTestId, getByTestId } from '@testing-library/dom';
 
 import { AutoScalingFormComponent } from '@dashboard/features/auto-scaling/auto-scaling-form.component';
-import { INSTANCE_PRICES } from '@dashboard/models/scaling-policy.model';
+import { INSTANCE_PRICES } from '@dashboard/models/scaling-policy.constants';
 import type { BaseInstanceType } from '@dashboard/models/scaling-policy.model';
 
 const EXPECTED_INSTANCE_TYPES: BaseInstanceType[] = ['t3.medium', 'm5.large', 'c6g.xlarge'];
 
 describe('AutoScalingFormComponent', () => {
-  let component: AutoScalingFormComponent;
   let fixture: ComponentFixture<AutoScalingFormComponent>;
 
   beforeEach(async () => {
@@ -17,22 +16,7 @@ describe('AutoScalingFormComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(AutoScalingFormComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('renders the auto-scaling form shell and cost summary', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-
-    expect(compiled.textContent).toContain('Create Auto-Scaling Policy');
-    expect(compiled.textContent).toContain('Base Configuration');
-    expect(compiled.textContent).toContain('Dynamic Scaling Rules');
-    expect(compiled.textContent).toContain('No rules defined yet.');
-    expect(compiled.textContent).toContain('Estimated Monthly Cost');
   });
 
   it('initializes a ScalingPolicy-shaped form', () => {

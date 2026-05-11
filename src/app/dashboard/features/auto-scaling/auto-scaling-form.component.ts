@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { INSTANCE_PRICES } from '@dashboard/models/scaling-policy.model';
-import type { BaseInstanceType, ScalingPolicy, ScalingRule } from '@dashboard/models/scaling-policy.model';
-import { INSTANCE_SELECT_OPTIONS, METRIC_OPTIONS, OPERATOR_OPTIONS } from '@dashboard/features/auto-scaling/auto-scaling-form.constants';
+import { INSTANCE_PRICES, SCALING_METRICS, SCALING_OPERATORS } from '@dashboard/models/scaling-policy.constants';
+import type { BaseInstanceType, ScalingMetric, ScalingOperator, ScalingPolicy, ScalingRule } from '@dashboard/models/scaling-policy.model';
+import { INSTANCE_SELECT_OPTIONS } from '@dashboard/features/auto-scaling/auto-scaling-form.constants';
 import type { ScalingPolicyForm, ScalingRuleForm } from '@dashboard/features/auto-scaling/auto-scaling-form.types';
 
 @Component({
@@ -15,8 +15,8 @@ import type { ScalingPolicyForm, ScalingRuleForm } from '@dashboard/features/aut
 })
 export class AutoScalingFormComponent {
   protected readonly instanceOptions = INSTANCE_SELECT_OPTIONS;
-  protected readonly metricOptions = METRIC_OPTIONS;
-  protected readonly operatorOptions = OPERATOR_OPTIONS;
+  protected readonly metricOptions = SCALING_METRICS;
+  protected readonly operatorOptions = SCALING_OPERATORS;
 
   protected readonly policyForm = this.createPolicyForm();
   protected readonly rules = this.policyForm.controls.rules;
@@ -71,10 +71,10 @@ export class AutoScalingFormComponent {
 
   private createRuleForm(): ScalingRuleForm {
     return new FormGroup({
-      metric: new FormControl<ScalingRule['metric'] | null>(null, {
+      metric: new FormControl<ScalingMetric | null>(null, {
         validators: [Validators.required],
       }),
-      operator: new FormControl<ScalingRule['operator'] | null>(null, {
+      operator: new FormControl<ScalingOperator | null>(null, {
         validators: [Validators.required],
       }),
       threshold: new FormControl<number | null>(null, {
