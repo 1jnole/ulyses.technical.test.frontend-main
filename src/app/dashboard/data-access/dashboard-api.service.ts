@@ -11,6 +11,8 @@ import type { Server } from '@dashboard/models/server.model';
 export class DashboardApiService {
   private readonly http = inject(HttpClient);
   private readonly apiBaseUrl = 'http://localhost:3000';
+
+  //ShareReplay --> Refcount to stop connection, bufferSize: Saves the latest emited value
   private readonly serversRequest$: Observable<readonly Server[]> = this.http
     .get<readonly Server[]>(`${this.apiBaseUrl}/servers`)
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));

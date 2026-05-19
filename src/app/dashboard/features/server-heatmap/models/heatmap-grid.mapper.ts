@@ -62,18 +62,19 @@ function indexMetrics(metrics: readonly Metric[]): HeatmapIndex {
   const metricLookup = new Map<string, Map<string, Metric>>();
 
   for (const metric of metrics) {
+    // Convert the full timestamp into a day key.
     const dateKey = getDateKeyFromTimestamp(metric.timestamp);
     dateKeys.add(dateKey);
 
-    // Create the inner day lookup the first time we see a server.
+    // check if I have a "folder" for this server
     let metricsByDay = metricLookup.get(metric.serverId);
 
-    if (metricsByDay === undefined) {
+    if (metricsByDay === undefined) { //If not, I proceed to create it
       metricsByDay = new Map<string, Metric>();
-      metricLookup.set(metric.serverId, metricsByDay);
+      metricLookup.set(metric.serverId, metricsByDay); //Add server
     }
 
-    metricsByDay.set(dateKey, metric);
+    metricsByDay.set(dateKey, metric);  //Saving the day inside the server
   }
 
   return {
